@@ -1,0 +1,28 @@
+{
+  "user_name": "SystemTestUser",
+  "global_id": 9999,
+  "onboarding_data": {
+    "user_name": "SystemTestUser",
+    "global_id": 9999,
+    "fitness_level": "intermediate",
+    "goals": [
+      "strength",
+      "endurance"
+    ],
+    "available_time": 30,
+    "preferences": {},
+    "processed_at": "2025-09-15T15:54:41.545957"
+  },
+  "workout_plan": {
+    "plan_type": "intermediate_starter",
+    "duration_weeks": 4,
+    "workouts_per_week": 4,
+    "focus_areas": [
+      "strength",
+      "endurance"
+    ],
+    "created_for": "SystemTestUser",
+    "created_at": "2025-09-15T15:54:41.545957"
+  },
+  "created_at": "2025-09-15T15:54:42.453920"
+}

@@ -1,0 +1,623 @@
+"""
+Manual Keypoint Position Editor
+Load stance frames and manually adjust COCO keypoint positions with draggable skeleton
+"""
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+from matplotlib.patches import Circle
+import cv2
+import os
+import glob
+from collections import defaultdict
+import json
+
+class ManualKeypointEditor:
+    """Interactive tool to manually position keypoints on stance frames"""
+    
+    def __init__(self, stance_frames_folder, model_manager=None):
+        self.stance_frames_folder = stance_frames_folder
+        self.model_manager = model_manager
+        self.current_data = []  # Store manually adjusted keypoints
+        
+        # COCO keypoint names and skeleton connections
+        self.joint_names = [
+            'nose', 'left_eye', 'right_eye', 'left_ear', 'right_ear',
+            'left_shoulder', 'right_shoulder', 'left_elbow', 'right_elbow', 
+            'left_wrist', 'right_wrist', 'left_hip', 'right_hip',
+            'left_knee', 'right_knee', 'left_ankle', 'right_ankle'
+        ]
+        
+        # Skeleton connections for drawing
+        self.skeleton_connections = [
+            (0, 1), (0, 2), (1, 3), (2, 4),  # head
+            (5, 6), (5, 11), (6, 12), (11, 12),  # torso
+            (5, 7), (7, 9),  # left arm
+            (6, 8), (8, 10),  # right arm
+            (11, 13), (13, 15),  # left leg
+            (12, 14), (14, 16),  # right leg
+        ]
+        
+        # Colors for different body parts
+        self.joint_colors = {
+            0: 'red',     # nose
+            1: 'orange', 2: 'orange', 3: 'orange', 4: 'orange',  # eyes, ears
+            5: 'blue', 6: 'blue',     # shoulders
+            7: 'green', 8: 'green',   # elbows
+            9: 'purple', 10: 'purple', # wrists
+            11: 'cyan', 12: 'cyan',   # hips
+            13: 'yellow', 14: 'yellow', # knees
+            15: 'pink', 16: 'pink'    # ankles
+        }
+        
+        # Initialize state
+        self.current_exercise = None
+        self.current_image_path = None
+        self.current_keypoints = np.zeros((17, 3))  # x, y, confidence
+        self.dragging_joint = None
+        self.fig = None
+        self.ax = None
+        self.image_list = []
+        self.current_image_idx = 0
+        
+        # Get exercise folders and images
+        self._load_image_list()
+        
+        print(f"Manual Keypoint Editor initialized")
+        print(f"Found exercises: {list(self.exercise_images.keys())}")
+        print(f"Total images: {sum(len(imgs) for imgs in self.exercise_images.values())}")
+    
+    def _load_image_list(self):
+        """Load all images organized by exercise (limited to 20 random images per exercise)"""
+        import random
+        
+        self.exercise_images = {}
+        
+        exercise_folders = [f for f in os.listdir(self.stance_frames_folder) 
+                           if os.path.isdir(os.path.join(self.stance_frames_folder, f))]
+        
+        for exercise in exercise_folders:
+            exercise_folder = os.path.join(self.stance_frames_folder, exercise)
+            
+            # Get all image files
+            image_files = []
+            for ext in ['*.jpg', '*.jpeg', '*.png']:
+                image_files.extend(glob.glob(os.path.join(exercise_folder, ext)))
+            
+            # Sort for consistency, then randomly sample
+            image_files = sorted(image_files)
+            
+            # if len(image_files) > 20:
+            #     # Randomly select 20 images
+            #     selected_images = random.sample(image_files, 20)
+            #     selected_images = sorted(selected_images)  # Sort selected ones for easier navigation
+            #     print(f"Randomly selected 20/{len(image_files)} images for {exercise}")
+            # else: 
+            selected_images = image_files
+            print(f"Using all {len(image_files)} images for {exercise}")
+        
+            self.exercise_images[exercise] = selected_images
+        
+        # Create flat list for navigation
+        self.image_list = []
+        for exercise, images in self.exercise_images.items():
+            for img_path in images:
+                self.image_list.append((exercise, img_path))
+    
+    def initialize_keypoints(self):
+        """Initialize keypoints using automatic pose detection, fallback to default positions"""
+        if self.current_image_path is None:
+            return
+        
+        # Try automatic pose detection first if model_manager is available
+        if self.model_manager is not None:
+            detected_keypoints = self.extract_keypoints_with_pose_detection()
+            if detected_keypoints is not None:
+                self.current_keypoints = detected_keypoints
+                print(f"✓ Loaded detected keypoints - adjust positions as needed")
+                return
+            else:
+                print("⚠ Pose detection failed - using default positions")
+        
+        # Fallback to default positions
+        self.initialize_default_keypoints()
+    
+    def extract_keypoints_with_pose_detection(self):
+        """Extract keypoints using MMDet + MMPose"""
+        try:
+            # Load image
+            frame = cv2.imread(self.current_image_path)
+            if frame is None:
+                return None
+            
+            # Import pose estimation
+            from mmdet.apis import inference_detector
+            from mmpose.apis import inference_topdown
+            from mmengine.registry import init_default_scope
+            
+            # Person detection
+            init_default_scope('mmdet')
+            det_result = inference_detector(self.model_manager.get_detection_model(), frame)
+            pred = det_result.pred_instances
+            
+            if hasattr(pred.bboxes, 'cpu'):
+                bboxes = pred.bboxes.cpu().numpy()
+                scores = pred.scores.cpu().numpy()
+                labels = pred.labels.cpu().numpy()
+            else:
+                bboxes = pred.bboxes
+                scores = pred.scores
+                labels = pred.labels
+            
+            # Filter for person with good confidence
+            person_mask = (labels == 0) & (scores >= 0.3)
+            if not np.any(person_mask):
+                return None
+            
+            # Get best person
+            best_person_idx = np.argmax(scores[person_mask])
+            best_bbox = bboxes[person_mask][best_person_idx]
+            
+            # Pose estimation
+            person_results = [[int(best_bbox[0]), int(best_bbox[1]), 
+                              int(best_bbox[2] - best_bbox[0]), 
+                              int(best_bbox[3] - best_bbox[1])]]
+            
+            init_default_scope('mmpose')
+            pose_results = inference_topdown(
+                self.model_manager.get_pose_model(), 
+                frame, 
+                person_results, 
+                bbox_format='xywh'
+            )
+            
+            if len(pose_results) == 0 or len(pose_results[0].pred_instances.keypoints) == 0:
+                return None
+                
+            keypoints_raw = pose_results[0].pred_instances.keypoints[0]
+            if hasattr(keypoints_raw, 'cpu'):
+                keypoints = keypoints_raw.cpu().numpy()
+            else:
+                keypoints = keypoints_raw
+            
+            # Ensure confidence scores
+            if keypoints.shape[1] == 2:
+                confidence_scores = np.ones((keypoints.shape[0], 1)) * 0.8
+                keypoints = np.hstack([keypoints, confidence_scores])
+            
+            # Validate shape
+            if keypoints.shape[0] >= 17:
+                return keypoints[:17]  # Take first 17 joints
+            else:
+                return None
+                
+        except Exception as e:
+            print(f"Pose detection error: {str(e)}")
+            return None
+    
+    def initialize_default_keypoints(self):
+        """Initialize keypoints at default body positions (fallback)"""
+        # Load image to get dimensions
+        image = cv2.imread(self.current_image_path)
+        if image is None:
+            return
+        
+        h, w = image.shape[:2]
+        
+        # Initialize keypoints at rough body positions (center of image)
+        center_x, center_y = w // 2, h // 2
+        
+        # Default keypoint positions (rough human proportions)
+        default_positions = {
+            0: (center_x, center_y - 150),      # nose
+            1: (center_x - 20, center_y - 160), # left_eye
+            2: (center_x + 20, center_y - 160), # right_eye
+            3: (center_x - 30, center_y - 150), # left_ear
+            4: (center_x + 30, center_y - 150), # right_ear
+            5: (center_x - 80, center_y - 50),  # left_shoulder
+            6: (center_x + 80, center_y - 50),  # right_shoulder
+            7: (center_x - 100, center_y + 50), # left_elbow
+            8: (center_x + 100, center_y + 50), # right_elbow
+            9: (center_x - 120, center_y + 150), # left_wrist
+            10: (center_x + 120, center_y + 150), # right_wrist
+            11: (center_x - 60, center_y + 100), # left_hip
+            12: (center_x + 60, center_y + 100), # right_hip
+            13: (center_x - 80, center_y + 250), # left_knee
+            14: (center_x + 80, center_y + 250), # right_knee
+            15: (center_x - 100, center_y + 400), # left_ankle
+            16: (center_x + 100, center_y + 400), # right_ankle
+        }
+        
+        # Set keypoints
+        for i, (x, y) in default_positions.items():
+            self.current_keypoints[i] = [x, y, 1.0]  # high confidence
+    
+    def load_image(self, image_path, exercise):
+        """Load and display image with skeleton"""
+        self.current_image_path = image_path
+        self.current_exercise = exercise
+        
+        # Load image
+        image = cv2.imread(image_path)
+        if image is None:
+            print(f"Could not load image: {image_path}")
+            return False
+        
+        # Convert BGR to RGB
+        image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        
+        # Initialize keypoints if starting fresh
+        self.initialize_keypoints()
+        
+        # Create or update plot
+        if self.fig is None:
+            self.fig, self.ax = plt.subplots(figsize=(14, 10))
+            self.fig.canvas.mpl_connect('button_press_event', self.on_click)
+            self.fig.canvas.mpl_connect('motion_notify_event', self.on_drag)
+            self.fig.canvas.mpl_connect('button_release_event', self.on_release)
+            self.fig.canvas.mpl_connect('key_press_event', self.on_key_press)
+        
+        # Display image
+        self.ax.clear()
+        self.ax.imshow(image_rgb)
+        self.ax.set_xlim(0, image_rgb.shape[1])
+        self.ax.set_ylim(image_rgb.shape[0], 0)
+        
+        # Draw skeleton
+        self.draw_skeleton()
+        
+        # Set title
+        image_name = os.path.basename(image_path)
+        title = f"{exercise.upper()} - {image_name}\n"
+        title += f"Image {self.current_image_idx + 1}/{len(self.image_list)}\n"
+        title += "Drag joints to adjust positions | SPACE=Save | S=Skip | Q=Quit"
+        self.ax.set_title(title, fontsize=12, fontweight='bold', pad=20)
+        
+        plt.draw()
+        return True
+    
+    def draw_skeleton(self):
+        """Draw the skeleton with connections and draggable joints"""
+        if self.current_keypoints is None:
+            return
+        
+        # Draw skeleton connections
+        for connection in self.skeleton_connections:
+            joint1_idx, joint2_idx = connection
+            
+            joint1 = self.current_keypoints[joint1_idx]
+            joint2 = self.current_keypoints[joint2_idx]
+            
+            # Draw line between joints
+            self.ax.plot([joint1[0], joint2[0]], [joint1[1], joint2[1]], 
+                        'white', linewidth=3, alpha=0.8)
+            self.ax.plot([joint1[0], joint2[0]], [joint1[1], joint2[1]], 
+                        'black', linewidth=1, alpha=0.9)
+        
+        # Draw joints as circles
+        for i, joint in enumerate(self.current_keypoints):
+            x, y = joint[0], joint[1]
+            color = self.joint_colors[i]
+            
+            # Draw joint
+            circle = Circle((x, y), radius=8, color=color, alpha=0.8, 
+                          edgecolor='white', linewidth=2, picker=True)
+            self.ax.add_patch(circle)
+            
+            # Add joint label
+            self.ax.text(x + 12, y - 12, self.joint_names[i], 
+                        fontsize=8, color='white', fontweight='bold',
+                        bbox=dict(boxstyle="round,pad=0.3", facecolor='black', alpha=0.7))
+        
+        self.ax.set_aspect('equal')
+    
+    def on_click(self, event):
+        """Handle mouse click - start dragging joint"""
+        if event.inaxes != self.ax:
+            return
+        
+        # Find closest joint to click
+        if event.xdata is None or event.ydata is None:
+            return
+        
+        click_x, click_y = event.xdata, event.ydata
+        min_distance = float('inf')
+        closest_joint = None
+        
+        for i, joint in enumerate(self.current_keypoints):
+            distance = np.sqrt((joint[0] - click_x)**2 + (joint[1] - click_y)**2)
+            if distance < min_distance and distance < 20:  # Within 20 pixels
+                min_distance = distance
+                closest_joint = i
+        
+        if closest_joint is not None:
+            self.dragging_joint = closest_joint
+            print(f"Dragging {self.joint_names[closest_joint]}")
+    
+    def on_drag(self, event):
+        """Handle mouse drag - move joint"""
+        if self.dragging_joint is None or event.inaxes != self.ax:
+            return
+        
+        if event.xdata is None or event.ydata is None:
+            return
+        
+        # Update joint position
+        self.current_keypoints[self.dragging_joint][0] = event.xdata
+        self.current_keypoints[self.dragging_joint][1] = event.ydata
+        
+        # Redraw skeleton
+        self.ax.clear()
+        
+        # Reload and display image
+        image = cv2.imread(self.current_image_path)
+        image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        self.ax.imshow(image_rgb)
+        self.ax.set_xlim(0, image_rgb.shape[1])
+        self.ax.set_ylim(image_rgb.shape[0], 0)
+        
+        # Draw updated skeleton
+        self.draw_skeleton()
+        plt.draw()
+    
+    def on_release(self, event):
+        """Handle mouse release - stop dragging"""
+        if self.dragging_joint is not None:
+            print(f"Positioned {self.joint_names[self.dragging_joint]} at ({self.current_keypoints[self.dragging_joint][0]:.0f}, {self.current_keypoints[self.dragging_joint][1]:.0f})")
+        self.dragging_joint = None
+    
+    def on_key_press(self, event):
+        """Handle keyboard input"""
+        if event.key == ' ':  # Space - save current keypoints
+            self.save_current_keypoints()
+            self.next_image()
+        elif event.key == 's':  # S - skip current image
+            print(f"Skipped {os.path.basename(self.current_image_path)}")
+            self.next_image()
+        elif event.key == 'q':  # Q - quit and save all data
+            self.save_to_dataframe()
+            plt.close()
+        elif event.key == 'right':  # Right arrow - next image
+            self.next_image()
+        elif event.key == 'left':  # Left arrow - previous image
+            self.prev_image()
+        elif event.key == 'r':  # R - reset keypoints to default
+            self.initialize_keypoints()
+            self.load_image(self.current_image_path, self.current_exercise)
+        elif event.key == 'h':  # H - show help
+            self.show_help()
+    
+    def save_current_keypoints(self):
+        """Save current keypoint configuration"""
+        if self.current_image_path is None:
+            return
+        
+        # Create record
+        record = {
+            'exercise': self.current_exercise,
+            'image_path': self.current_image_path,
+            'image_name': os.path.basename(self.current_image_path)
+        }
+        
+        # Add keypoint coordinates
+        for i, joint_name in enumerate(self.joint_names):
+            record[f'{joint_name}_x'] = float(self.current_keypoints[i][0])
+            record[f'{joint_name}_y'] = float(self.current_keypoints[i][1])
+            record[f'{joint_name}_conf'] = float(self.current_keypoints[i][2])
+        
+        # Calculate angles
+        angles = self.calculate_angles()
+        record.update(angles)
+        
+        # Add quality metrics
+        record['valid'] = True
+        record['valid_keypoints_count'] = 17  # All manually positioned
+        record['stance_quality_score'] = 1.0  # Perfect since manually adjusted
+        record['selected_for_training'] = True
+        
+        self.current_data.append(record)
+        print(f"✓ Saved keypoints for {os.path.basename(self.current_image_path)}")
+        print(f"Total saved: {len(self.current_data)}")
+        
+        # Auto-save progress after every 5 annotations
+        if len(self.current_data) % 5 == 0:
+            self.save_progress()
+    
+    def save_progress(self):
+        """Save current progress to a temporary file"""
+        if not self.current_data:
+            return
+        
+        progress_file = 'keypoint_editing_progress.csv'
+        df = pd.DataFrame(self.current_data)
+        df.to_csv(progress_file, index=False)
+        print(f"📁 Auto-saved progress: {len(self.current_data)} annotations to {progress_file}")
+    
+    def load_existing_progress(self):
+        """Load existing progress if available"""
+        progress_file = 'keypoint_editing_progress.csv'
+        if os.path.exists(progress_file):
+            try:
+                df = pd.read_csv(progress_file)
+                self.current_data = df.to_dict('records')
+                print(f"📁 Loaded existing progress: {len(self.current_data)} previous annotations")
+                print("Continuing from where you left off...")
+                return True
+            except Exception as e:
+                print(f"Could not load progress file: {e}")
+                return False
+        return False
+    
+    def calculate_angles(self):
+        """Calculate joint angles from current keypoints"""
+        def safe_angle(p1_idx, p2_idx, p3_idx):
+            try:
+                p1 = self.current_keypoints[p1_idx][:2]
+                p2 = self.current_keypoints[p2_idx][:2]
+                p3 = self.current_keypoints[p3_idx][:2]
+                
+                v1 = np.array([p1[0] - p2[0], p1[1] - p2[1]], dtype=np.float32)
+                v2 = np.array([p3[0] - p2[0], p3[1] - p2[1]], dtype=np.float32)
+                
+                norm1 = np.linalg.norm(v1)
+                norm2 = np.linalg.norm(v2)
+                
+                if norm1 < 1e-6 or norm2 < 1e-6:
+                    return 90.0
+                
+                cos_angle = np.dot(v1, v2) / (norm1 * norm2)
+                cos_angle = np.clip(cos_angle, -1.0, 1.0)
+                angle_deg = np.degrees(np.arccos(cos_angle))
+                
+                return float(angle_deg)
+            except:
+                return 90.0
+        
+        return {
+            'left_elbow_angle': safe_angle(5, 7, 9),
+            'right_elbow_angle': safe_angle(6, 8, 10),
+            'left_shoulder_angle': safe_angle(11, 5, 7),
+            'right_shoulder_angle': safe_angle(12, 6, 8),
+            'left_knee_angle': safe_angle(11, 13, 15),
+            'right_knee_angle': safe_angle(12, 14, 16),
+            'left_armpit_angle': safe_angle(6, 5, 7),
+            'right_armpit_angle': safe_angle(5, 6, 8),
+            'arm_spread_angle': safe_angle(9, 5, 10)
+        }
+    
+    def next_image(self):
+        """Load next image"""
+        self.current_image_idx = (self.current_image_idx + 1) % len(self.image_list)
+        exercise, image_path = self.image_list[self.current_image_idx]
+        self.load_image(image_path, exercise)
+    
+    def prev_image(self):
+        """Load previous image"""
+        self.current_image_idx = (self.current_image_idx - 1) % len(self.image_list)
+        exercise, image_path = self.image_list[self.current_image_idx]
+        self.load_image(image_path, exercise)
+    
+    def show_help(self):
+        """Show help information"""
+        help_text = """
+        MANUAL KEYPOINT EDITOR CONTROLS:
+        
+        Starting keypoints:
+        - Tool automatically detects pose using MMDet + MMPose
+        - If detection fails, uses default skeleton positions
+        - You only need to adjust incorrect joints
+        
+        Mouse:
+        - Click and drag any colored joint to move it
+        - Joints are labeled with names
+        - Skeleton lines update in real-time
+        
+        Keyboard:
+        - SPACE = Save current keypoints and go to next image
+        - S = Skip current image (don't save)
+        - LEFT/RIGHT ARROWS = Navigate between images
+        - R = Reset keypoints (re-run pose detection or defaults)
+        - Q = Quit and save all data to DataFrame
+        - H = Show this help
+        
+        Progress saving:
+        - Auto-saves every 5 annotations to 'keypoint_editing_progress.csv'
+        - Can resume if you exit and restart
+        
+        Workflow:
+        1. Tool loads image with auto-detected keypoints
+        2. Drag any incorrect joints to proper positions
+        3. Press SPACE to save and continue
+        4. Press S to skip poor quality images
+        5. Press Q when finished to save final dataset
+        """
+        print(help_text)
+    
+    def save_to_dataframe(self):
+        """Save all data to pandas DataFrame"""
+        if not self.current_data:
+            print("No data to save!")
+            return None
+        
+        df = pd.DataFrame(self.current_data)
+        
+        # Save to CSV
+        output_file = 'manually_adjusted_keypoints.csv'
+        df.to_csv(output_file, index=False)
+        
+        print(f"\n✓ Saved {len(df)} manually adjusted poses to: {output_file}")
+        print(f"Columns: {len(df.columns)}")
+        print("Class distribution:")
+        print(df['exercise'].value_counts())
+        
+        return df
+    
+    def run_manual_editing(self):
+        """Start the manual editing session"""
+        if not self.image_list:
+            print("No images found!")
+            return None
+        
+        print("Manual Keypoint Editor")
+        print("="*40)
+        
+        # Try to load existing progress
+        has_progress = self.load_existing_progress()
+        
+        print("Controls:")
+        print("- Drag joints to adjust positions")
+        print("- SPACE = Save and next image")
+        print("- S = Skip image")  
+        print("- Q = Quit and save all")
+        print("- H = Help")
+        print()
+        
+        if has_progress:
+            print(f"Resuming with {len(self.current_data)} existing annotations")
+        else:
+            print("Starting fresh annotation session")
+        
+        print(f"Total images to annotate: {len(self.image_list)}")
+        print("Progress auto-saves every 5 annotations")
+        print()
+        
+        # Load first image
+        exercise, image_path = self.image_list[0]
+        self.load_image(image_path, exercise)
+        
+        plt.show()
+        
+        # Return the final dataframe
+        return self.current_data
+
+def run_manual_keypoint_editing(stance_frames_folder, model_manager=None):
+    """Main function to run manual keypoint editing with pose detection"""
+    editor = ManualKeypointEditor(stance_frames_folder, model_manager)
+    data = editor.run_manual_editing()
+    
+    if data:
+        df = pd.DataFrame(data)
+        return df
+    return None
+
+
+from model_manager import ModelManager
+
+# Initialize model manager first
+model_manager = ModelManager()
+
+# Run manual editing with pose detection
+df = run_manual_keypoint_editing('extracted_frames', model_manager)
+
+"""
+# Start manual keypoint editing
+
+
+# The tool will:
+# 1. Load each image from your stance_frames folder
+# 2. Show draggable skeleton over the image
+# 3. Let you position each joint precisely
+# 4. Save perfect keypoint data to CSV when you press Q
+"""

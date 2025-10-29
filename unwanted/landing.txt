@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dunitt – Smart Gym Tracking</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #000;
+      color: #fff;
+      text-align: center;
+    }
+
+    header {
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #000, #111);
+    }
+
+    h1 {
+      font-size: 3em;
+      color: #39FF14;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      font-size: 1.5em;
+      font-weight: normal;
+      color: #ccc;
+    }
+
+    section {
+      padding: 60px 20px;
+      max-width: 900px;
+      margin: auto;
+      line-height: 1.6;
+    }
+
+    section h3 {
+      color: #39FF14;
+      font-size: 1.8em;
+      margin-bottom: 15px;
+    }
+
+    .highlight {
+      color: #39FF14;
+      font-weight: bold;
+    }
+
+    footer {
+      padding: 20px;
+      background: #111;
+      color: #888;
+      font-size: 0.9em;
+    }
+
+    .button {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 15px 30px;
+      font-size: 1.1em;
+      color: #000;
+      background: #39FF14;
+      border-radius: 30px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .button:hover {
+      background: #fff;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dunitt</h1>
+    <h2>You Perform, We Remember</h2>
+  </header>
+
+  <section>
+    <h3>What We Do</h3>
+    <p>
+      <span class="highlight">Dunitt</span> transforms regular gyms into 
+      <span class="highlight">Smart Gyms</span>.  
+      Using existing CCTV cameras, our AI tracks workouts 
+      <span class="highlight">without wearables</span> – counting reps, identifying exercises, 
+      analyzing posture, and logging performance automatically.
+    </p>
+  </section>
+
+  <section>
+    <h3>Why Choose Dunitt?</h3>
+    <p>
+      • Boost member <span class="highlight">motivation</span> with leaderboards and progress logs.<br>
+      • Help gyms improve <span class="highlight">retention & revenue</span>.<br>
+      • Deliver personalized <span class="highlight">performance insights</span> directly to members’ phones.<br>
+      • No manual tracking, no expensive gadgets – just <span class="highlight">focus on your workout</span>.
+    </p>
+    <a href="mailto:contact@dunitt.com" class="button">Get in Touch</a>
+  </section>
+
+  <footer>
+    © 2025 Dunitt. All rights reserved.
+  </footer>
+</body>
+</html>

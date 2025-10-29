@@ -1,0 +1,385 @@
+"""
+Video Frame Labeler for Exercise Data
+Load videos, show frames, and manually label exercises
+"""
+
+import cv2
+import os
+import numpy as np
+import glob
+from collections import defaultdict
+
+class VideoFrameLabeler:
+    """Interactive tool to extract and label frames from exercise videos"""
+    
+    def __init__(self, video_folder_path, output_folder="extracted_frames"):
+        """Initialize with folder containing videos"""
+        self.video_folder = video_folder_path
+        self.output_folder = output_folder
+        self.current_video_path = None
+        self.current_video = None
+        self.current_frame_idx = 0
+        self.total_frames = 0
+        self.current_exercise_name = ""
+        
+        # Create main output folder
+        if not os.path.exists(self.output_folder):
+            os.makedirs(self.output_folder)
+            print(f"Created output folder: {self.output_folder}")
+        
+        # Storage for tracking saved frames count
+        self.saved_frame_counts = defaultdict(int)
+        self.frame_save_counter = 0  # Global counter for unique filenames
+        self.current_frame = None
+        
+        # Get list of video files
+        self.video_files = self._get_video_files()
+        self.current_video_idx = 0
+        
+        print(f"Video Frame Labeler initialized")
+        print(f"Output folder: {self.output_folder}")
+        print(f"Found {len(self.video_files)} video files:")
+        for i, video_path in enumerate(self.video_files):
+            print(f"  {i+1}. {os.path.basename(video_path)}")
+    
+    def _get_video_files(self):
+        """Get list of video files from folder"""
+        video_extensions = ['*.mp4', '*.avi', '*.mov', '*.mkv', '*.wmv', '*.flv']
+        video_files = []
+        
+        for ext in video_extensions:
+            video_files.extend(glob.glob(os.path.join(self.video_folder, ext)))
+        
+        return sorted(video_files)
+    
+    def load_video(self, video_path):
+        """Load a video file"""
+        if self.current_video is not None:
+            self.current_video.release()
+        
+        self.current_video_path = video_path
+        self.current_video = cv2.VideoCapture(video_path)
+        
+        if not self.current_video.isOpened():
+            print(f"Error: Could not open video {video_path}")
+            return False
+        
+        # Get video properties
+        self.total_frames = int(self.current_video.get(cv2.CAP_PROP_FRAME_COUNT))
+        fps = self.current_video.get(cv2.CAP_PROP_FPS)
+        width = int(self.current_video.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(self.current_video.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        
+        print(f"\nLoaded video: {os.path.basename(video_path)}")
+        print(f"Frames: {self.total_frames}, FPS: {fps:.1f}, Size: {width}x{height}")
+        
+        # Reset frame index
+        self.current_frame_idx = 0
+        self.current_video.set(cv2.CAP_PROP_POS_FRAMES, 0)
+        
+        return True
+    
+    def get_current_frame(self):
+        """Get current frame from video"""
+        if self.current_video is None:
+            return None
+        
+        ret, frame = self.current_video.read()
+        if ret:
+            self.current_frame = frame.copy()
+            return frame
+        else:
+            return None
+    
+    def seek_to_frame(self, frame_idx):
+        """Seek to specific frame"""
+        if self.current_video is None:
+            return False
+        
+        frame_idx = max(0, min(frame_idx, self.total_frames - 1))
+        self.current_video.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
+        self.current_frame_idx = frame_idx
+        
+        return True
+    
+    def create_exercise_folder(self, exercise_name):
+        """Create folder for exercise if it doesn't exist"""
+        exercise_folder = os.path.join(self.output_folder, exercise_name)
+        if not os.path.exists(exercise_folder):
+            os.makedirs(exercise_folder)
+            print(f"Created folder: {exercise_folder}")
+        return exercise_folder
+    
+    def save_current_frame_immediately(self, exercise_name):
+        """Save current frame immediately to disk with unique filename"""
+        if self.current_frame is None:
+            print("No frame to save")
+            return False
+        
+        # Create exercise folder if needed
+        exercise_folder = self.create_exercise_folder(exercise_name)
+        
+        # Increment global counter for unique filenames
+        self.frame_save_counter += 1
+        
+        # Create unique filename using global counter + frame info
+        video_name = os.path.splitext(os.path.basename(self.current_video_path))[0]
+        filename = f"{video_name}_frame_{self.current_frame_idx:06d}_{self.frame_save_counter:04d}.jpg"
+        filepath = os.path.join(exercise_folder, filename)
+        
+        # Save frame immediately
+        success = cv2.imwrite(filepath, self.current_frame)
+        
+        if success:
+            self.saved_frame_counts[exercise_name] += 1
+            print(f"✓ Saved: {filename} to {exercise_name}/ "
+                  f"(Total {exercise_name}: {self.saved_frame_counts[exercise_name]})")
+            return True
+        else:
+            print(f"✗ Failed to save frame to {filepath}")
+            return False
+    
+    def save_frames_to_folder(self, output_folder="extracted_frames"):
+        """Save all labeled frames to organized folders"""
+        if not self.saved_frames:
+            print("No frames to save")
+            return
+        
+        # Create output folder
+        if not os.path.exists(output_folder):
+            os.makedirs(output_folder)
+        
+        total_saved = 0
+        
+        for exercise_name, frame_list in self.saved_frames.items():
+            # Create exercise subfolder
+            exercise_folder = os.path.join(output_folder, exercise_name)
+            if not os.path.exists(exercise_folder):
+                os.makedirs(exercise_folder)
+            
+            # Save frames
+            for i, frame_data in enumerate(frame_list):
+                # Create filename
+                video_name = os.path.splitext(frame_data['video_name'])[0]
+                filename = f"{video_name}_frame_{frame_data['frame_idx']:06d}.jpg"
+                filepath = os.path.join(exercise_folder, filename)
+                
+                # Save image
+                cv2.imwrite(filepath, frame_data['frame'])
+                total_saved += 1
+            
+            print(f"Saved {len(frame_list)} frames for '{exercise_name}'")
+        
+        print(f"\nTotal frames saved: {total_saved}")
+        print(f"Output folder: {output_folder}")
+        
+        # Show summary
+        print("\nSummary by exercise:")
+        for exercise_name, frame_list in self.saved_frames.items():
+            print(f"  {exercise_name}: {len(frame_list)} frames")
+    
+    def show_frame_info(self, frame):
+        """Add frame information overlay"""
+        if frame is None:
+            return frame
+        
+        frame_with_info = frame.copy()
+        height, width = frame_with_info.shape[:2]
+        
+        # Create info panel
+        cv2.rectangle(frame_with_info, (10, 10), (width-10, 120), (0, 0, 0), -1)
+        cv2.rectangle(frame_with_info, (10, 10), (width-10, 120), (255, 255, 255), 2)
+        
+        # Video info
+        video_name = os.path.basename(self.current_video_path) if self.current_video_path else "No video"
+        cv2.putText(frame_with_info, f"Video: {video_name}", (20, 30), 
+                   cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
+        
+        cv2.putText(frame_with_info, f"Frame: {self.current_frame_idx + 1}/{self.total_frames}", 
+                   (20, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
+        
+        cv2.putText(frame_with_info, f"Current Exercise: {self.current_exercise_name}", 
+                   (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+        
+        # Controls
+        controls_text = "S=Save | D=Skip | W=Set Exercise | LEFT/RIGHT=Navigate | Q=Quit"
+        cv2.putText(frame_with_info, controls_text, (20, height-20), 
+                   cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
+        
+        # Show saved frame counts
+        if self.saved_frame_counts:
+            y_pos = 140
+            cv2.putText(frame_with_info, "Saved frames:", (20, y_pos), 
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
+            
+            for exercise_name, count in self.saved_frame_counts.items():
+                y_pos += 20
+                cv2.putText(frame_with_info, f"  {exercise_name}/: {count} frames", 
+                           (20, y_pos), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 255, 255), 1)
+        
+        return frame_with_info
+    
+    def get_exercise_name_input(self):
+        """Get exercise name from user input"""
+        print("\n" + "="*50)
+        print("EXERCISE NAME INPUT")
+        print("="*50)
+        
+        # Show existing folders
+        existing_folders = [f for f in os.listdir(self.output_folder) 
+                           if os.path.isdir(os.path.join(self.output_folder, f))]
+        
+        if existing_folders:
+            print("Existing exercise folders:")
+            for i, folder_name in enumerate(existing_folders, 1):
+                count = self.saved_frame_counts.get(folder_name, 0)
+                print(f"  {i}. {folder_name}/ ({count} frames)")
+            print()
+        
+        while True:
+            exercise_name = input("Enter exercise name (or 'c' to cancel): ").strip()
+            
+            if exercise_name.lower() == 'c':
+                return None
+            
+            if exercise_name and len(exercise_name) > 0:
+                # Create folder immediately when exercise name is set
+                self.create_exercise_folder(exercise_name)
+                return exercise_name
+            else:
+                print("Please enter a valid exercise name")
+    
+    def run_labeling_session(self):
+        """Run the interactive labeling session"""
+        if not self.video_files:
+            print("No video files found!")
+            return
+        
+        print("\n" + "="*50)
+        print("VIDEO FRAME LABELING SESSION")
+        print("="*50)
+        print("Controls:")
+        print("  S = Save current frame with current exercise label")
+        print("  D = Skip current frame (no auto-advance)")
+        print("  W = Set exercise name (for subsequent frames)")
+        print("  LEFT/RIGHT = Navigate frames manually")
+        print("  UP/DOWN = Switch videos")
+        print("  Q = Quit and save all frames")
+        print()
+        
+        # Load first video
+        if not self.load_video(self.video_files[0]):
+            print("Could not load first video")
+            return
+        
+        # Get initial exercise name
+        self.current_exercise_name = self.get_exercise_name_input()
+        if not self.current_exercise_name:
+            print("No exercise name provided, exiting")
+            return
+        
+        while True:
+            # Get and display current frame
+            frame = self.get_current_frame()
+            if frame is None:
+                print("End of video reached")
+                break
+            
+            # Add info overlay
+            display_frame = self.show_frame_info(frame)
+            
+            # Show frame
+            cv2.imshow('Video Frame Labeler', display_frame)
+            
+            # Handle keyboard input - use longer wait to catch arrow keys properly
+            key = cv2.waitKey(0) & 0xFF  # Wait indefinitely for key press
+            
+            if key == ord('q'):  # Quit
+                break
+            
+            elif key == ord('s'):  # Save frame - IMMEDIATE SAVE
+                if self.current_exercise_name:
+                    self.save_current_frame_immediately(self.current_exercise_name)
+                    # Stay on current frame - user controls navigation
+                else:
+                    print("No exercise name set! Press 'W' to set exercise name")
+            
+            elif key == ord('d'):  # Skip frame - NO auto-advance
+                print(f"Skipped frame {self.current_frame_idx + 1}")
+                # Stay on current frame - user controls navigation
+            
+            elif key == ord('w'):  # Set exercise name
+                cv2.destroyAllWindows()  # Close window temporarily for input
+                new_exercise = self.get_exercise_name_input()
+                if new_exercise:
+                    self.current_exercise_name = new_exercise
+                    print(f"Exercise set to: {self.current_exercise_name}")
+                cv2.namedWindow('Video Frame Labeler')  # Recreate window
+            
+            elif key == 83 or key == ord('d') or key == 3:  # Right arrow - next frame
+                next_frame = self.current_frame_idx + 1
+                if next_frame < self.total_frames:
+                    self.seek_to_frame(next_frame)
+                    print(f"Frame: {self.current_frame_idx + 1}/{self.total_frames}")
+                else:
+                    print("At last frame")
+            
+            elif key == 81 or key == ord('a') or key == 2:  # Left arrow - previous frame  
+                prev_frame = self.current_frame_idx - 1
+                if prev_frame >= 0:
+                    self.seek_to_frame(prev_frame)
+                    print(f"Frame: {self.current_frame_idx + 1}/{self.total_frames}")
+                else:
+                    print("At first frame")
+            
+            elif key == 82:  # Up arrow - previous video
+                if self.current_video_idx > 0:
+                    self.current_video_idx -= 1
+                    self.load_video(self.video_files[self.current_video_idx])
+                    print(f"Switched to video: {os.path.basename(self.video_files[self.current_video_idx])}")
+            
+            elif key == 84:  # Down arrow - next video
+                if self.current_video_idx < len(self.video_files) - 1:
+                    self.current_video_idx += 1
+                    self.load_video(self.video_files[self.current_video_idx])
+                    print(f"Switched to video: {os.path.basename(self.video_files[self.current_video_idx])}")
+        
+        # Cleanup
+        if self.current_video:
+            self.current_video.release()
+        cv2.destroyAllWindows()
+        
+        # Show final summary
+        print("\nLabeling session complete!")
+        print(f"Output folder: {self.output_folder}")
+        if self.saved_frame_counts:
+            print("Final frame counts:")
+            total_frames = 0
+            for exercise_name, count in self.saved_frame_counts.items():
+                print(f"  {exercise_name}/: {count} frames")
+                total_frames += count
+            print(f"Total frames saved: {total_frames}")
+        else:
+            print("No frames were saved")
+
+def run_video_frame_labeling(video_folder_path):
+    """Main function to run video frame labeling"""
+    if not os.path.exists(video_folder_path):
+        print(f"Video folder not found: {video_folder_path}")
+        return
+    
+    labeler = VideoFrameLabeler(video_folder_path)
+    labeler.run_labeling_session()
+
+run_video_frame_labeling("stills")
+# Usage:
+"""
+# Run video frame labeling
+run_video_frame_labeling("path/to/your/video/folder")
+
+# This will:
+# 1. Load videos from the specified folder
+# 2. Show each frame with controls
+# 3. Let you label frames with exercise names
+# 4. Save labeled frames to organized folders
+"""

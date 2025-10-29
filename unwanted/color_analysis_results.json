@@ -1,0 +1,723 @@
+{
+  "analysis_timestamp": "2025-09-01 01:12:11.050514",
+  "total_global_ids": 36,
+  "color_profiles": {
+    "1": {
+      "dominant_colors": [
+        {
+          "hex": "#4e4d51",
+          "count": 94,
+          "cameras": [
+            "cam2",
+            "cam5",
+            "cam6"
+          ],
+          "camera_count": 3,
+          "percentage": 80.34188034188034
+        },
+        {
+          "hex": "#9b9998",
+          "count": 20,
+          "cameras": [
+            "cam2",
+            "cam5",
+            "cam6"
+          ],
+          "camera_count": 3,
+          "percentage": 17.094017094017094
+        },
+        {
+          "hex": "#a6aaa8",
+          "count": 3,
+          "cameras": [
+            "cam5"
+          ],
+          "camera_count": 1,
+          "percentage": 2.564102564102564
+        }
+      ],
+      "primary_hex": "#4e4d51",
+      "color_diversity": 3
+    },
+    "2": {
+      "dominant_colors": [
+        {
+          "hex": "#454352",
+          "count": 64,
+          "cameras": [
+            "cam2",
+            "cam5",
+            "cam6"
+          ],
+          "camera_count": 3,
+          "percentage": 72.72727272727273
+        },
+        {
+          "hex": "#a8a69f",
+          "count": 23,
+          "cameras": [
+            "cam5",
+            "cam1",
+            "cam6"
+          ],
+          "camera_count": 3,
+          "percentage": 26.136363636363637
+        },
+        {
+          "hex": "#858c8a",
+          "count": 1,
+          "cameras": [
+            "cam6"
+          ],
+          "camera_count": 1,
+          "percentage": 1.1363636363636365
+        }
+      ],
+      "primary_hex": "#454352",
+      "color_diversity": 3
+    },
+    "3": {
+      "dominant_colors": [
+        {
+          "hex": "#111d32",
+          "count": 140,
+          "cameras": [
+            "cam3",
+            "cam2",
+            "cam4",
+            "cam1",
+            "cam5",
+            "cam6"
+          ],
+          "camera_count": 6,
+          "percentage": 67.6328502415459
+        },
+        {
+          "hex": "#454150",
+          "count": 46,
+          "cameras": [
+            "cam3",
+            "cam2",
+            "cam6",
+            "cam4"
+          ],
+          "camera_count": 4,
+          "percentage": 22.22222222222222
+        },
+        {
+          "hex": "#4a4a47",
+          "count": 21,
+          "cameras": [
+            "cam3",
+            "cam4"
+          ],
+          "camera_count": 2,
+          "percentage": 10.144927536231885
+        }
+      ],
+      "primary_hex": "#111d32",
+      "color_diversity": 3
+    },
+    "4": {
+      "dominant_colors": [
+        {
+          "hex": "#798082",
+          "count": 37,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 92.5
+        },
+        {
+          "hex": "#b5b5b3",
+          "count": 3,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 7.5
+        }
+      ],
+      "primary_hex": "#798082",
+      "color_diversity": 2
+    },
+    "5": {
+      "dominant_colors": [
+        {
+          "hex": "#69707b",
+          "count": 40,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#69707b",
+      "color_diversity": 1
+    },
+    "6": {
+      "dominant_colors": [
+        {
+          "hex": "#6d7378",
+          "count": 80,
+          "cameras": [
+            "cam5",
+            "cam6"
+          ],
+          "camera_count": 2,
+          "percentage": 78.43137254901961
+        },
+        {
+          "hex": "#44443f",
+          "count": 22,
+          "cameras": [
+            "cam3"
+          ],
+          "camera_count": 1,
+          "percentage": 21.568627450980394
+        }
+      ],
+      "primary_hex": "#6d7378",
+      "color_diversity": 2
+    },
+    "7": {
+      "dominant_colors": [
+        {
+          "hex": "#67747e",
+          "count": 40,
+          "cameras": [
+            "cam6"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#67747e",
+      "color_diversity": 1
+    },
+    "8": {
+      "dominant_colors": [
+        {
+          "hex": "#4b4b48",
+          "count": 39,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 97.5
+        },
+        {
+          "hex": "#696c6d",
+          "count": 1,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 2.5
+        }
+      ],
+      "primary_hex": "#4b4b48",
+      "color_diversity": 2
+    },
+    "9": {
+      "dominant_colors": [
+        {
+          "hex": "#6e7782",
+          "count": 10,
+          "cameras": [
+            "cam4"
+          ],
+          "camera_count": 1,
+          "percentage": 62.5
+        },
+        {
+          "hex": "#706161",
+          "count": 6,
+          "cameras": [
+            "cam4"
+          ],
+          "camera_count": 1,
+          "percentage": 37.5
+        }
+      ],
+      "primary_hex": "#6e7782",
+      "color_diversity": 2
+    },
+    "10": {
+      "dominant_colors": [
+        {
+          "hex": "#3b3f53",
+          "count": 120,
+          "cameras": [
+            "cam2",
+            "cam5",
+            "cam6"
+          ],
+          "camera_count": 3,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#3b3f53",
+      "color_diversity": 1
+    },
+    "11": {
+      "dominant_colors": [
+        {
+          "hex": "#4c6b6a",
+          "count": 40,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#4c6b6a",
+      "color_diversity": 1
+    },
+    "12": {
+      "dominant_colors": [
+        {
+          "hex": "#746363",
+          "count": 15,
+          "cameras": [
+            "cam4"
+          ],
+          "camera_count": 1,
+          "percentage": 75.0
+        },
+        {
+          "hex": "#4b4d52",
+          "count": 5,
+          "cameras": [
+            "cam4"
+          ],
+          "camera_count": 1,
+          "percentage": 25.0
+        }
+      ],
+      "primary_hex": "#746363",
+      "color_diversity": 2
+    },
+    "13": {
+      "dominant_colors": [
+        {
+          "hex": "#54606e",
+          "count": 40,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#54606e",
+      "color_diversity": 1
+    },
+    "14": {
+      "dominant_colors": [
+        {
+          "hex": "#494d58",
+          "count": 32,
+          "cameras": [
+            "cam4"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#494d58",
+      "color_diversity": 1
+    },
+    "15": {
+      "dominant_colors": [
+        {
+          "hex": "#3d4148",
+          "count": 6,
+          "cameras": [
+            "cam2"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#3d4148",
+      "color_diversity": 1
+    },
+    "16": {
+      "dominant_colors": [
+        {
+          "hex": "#454f55",
+          "count": 40,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#454f55",
+      "color_diversity": 1
+    },
+    "17": {
+      "dominant_colors": [
+        {
+          "hex": "#4c4f58",
+          "count": 2,
+          "cameras": [
+            "cam4"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#4c4f58",
+      "color_diversity": 1
+    },
+    "18": {
+      "dominant_colors": [
+        {
+          "hex": "#4a4e59",
+          "count": 34,
+          "cameras": [
+            "cam4"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#4a4e59",
+      "color_diversity": 1
+    },
+    "19": {
+      "dominant_colors": [
+        {
+          "hex": "#3c393d",
+          "count": 40,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#3c393d",
+      "color_diversity": 1
+    },
+    "20": {
+      "dominant_colors": [
+        {
+          "hex": "#756c6d",
+          "count": 8,
+          "cameras": [
+            "cam2"
+          ],
+          "camera_count": 1,
+          "percentage": 88.88888888888889
+        },
+        {
+          "hex": "#525354",
+          "count": 1,
+          "cameras": [
+            "cam2"
+          ],
+          "camera_count": 1,
+          "percentage": 11.11111111111111
+        }
+      ],
+      "primary_hex": "#756c6d",
+      "color_diversity": 2
+    },
+    "21": {
+      "dominant_colors": [
+        {
+          "hex": "#55555d",
+          "count": 9,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#55555d",
+      "color_diversity": 1
+    },
+    "22": {
+      "dominant_colors": [
+        {
+          "hex": "#808e93",
+          "count": 30,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#808e93",
+      "color_diversity": 1
+    },
+    "23": {
+      "dominant_colors": [
+        {
+          "hex": "#475559",
+          "count": 4,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#475559",
+      "color_diversity": 1
+    },
+    "24": {
+      "dominant_colors": [
+        {
+          "hex": "#435055",
+          "count": 40,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#435055",
+      "color_diversity": 1
+    },
+    "25": {
+      "dominant_colors": [
+        {
+          "hex": "#48595d",
+          "count": 40,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#48595d",
+      "color_diversity": 1
+    },
+    "26": {
+      "dominant_colors": [
+        {
+          "hex": "#515455",
+          "count": 10,
+          "cameras": [
+            "cam2"
+          ],
+          "camera_count": 1,
+          "percentage": 71.42857142857143
+        },
+        {
+          "hex": "#494348",
+          "count": 4,
+          "cameras": [
+            "cam2"
+          ],
+          "camera_count": 1,
+          "percentage": 28.57142857142857
+        }
+      ],
+      "primary_hex": "#515455",
+      "color_diversity": 2
+    },
+    "27": {
+      "dominant_colors": [
+        {
+          "hex": "#5a5b66",
+          "count": 7,
+          "cameras": [
+            "cam4",
+            "cam2"
+          ],
+          "camera_count": 2,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#5a5b66",
+      "color_diversity": 1
+    },
+    "28": {
+      "dominant_colors": [
+        {
+          "hex": "#394255",
+          "count": 9,
+          "cameras": [
+            "cam2"
+          ],
+          "camera_count": 1,
+          "percentage": 81.81818181818183
+        },
+        {
+          "hex": "#3b3736",
+          "count": 2,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 18.181818181818183
+        }
+      ],
+      "primary_hex": "#394255",
+      "color_diversity": 2
+    },
+    "29": {
+      "dominant_colors": [
+        {
+          "hex": "#42444a",
+          "count": 42,
+          "cameras": [
+            "cam4",
+            "cam7"
+          ],
+          "camera_count": 2,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#42444a",
+      "color_diversity": 1
+    },
+    "30": {
+      "dominant_colors": [
+        {
+          "hex": "#4f5e64",
+          "count": 3,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 60.0
+        },
+        {
+          "hex": "#3b3837",
+          "count": 2,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 40.0
+        }
+      ],
+      "primary_hex": "#4f5e64",
+      "color_diversity": 2
+    },
+    "31": {
+      "dominant_colors": [
+        {
+          "hex": "#3d4553",
+          "count": 4,
+          "cameras": [
+            "cam2"
+          ],
+          "camera_count": 1,
+          "percentage": 66.66666666666666
+        },
+        {
+          "hex": "#5c5b5c",
+          "count": 2,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 33.33333333333333
+        }
+      ],
+      "primary_hex": "#3d4553",
+      "color_diversity": 2
+    },
+    "32": {
+      "dominant_colors": [
+        {
+          "hex": "#6c767c",
+          "count": 5,
+          "cameras": [
+            "cam7",
+            "cam6"
+          ],
+          "camera_count": 2,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#6c767c",
+      "color_diversity": 1
+    },
+    "33": {
+      "dominant_colors": [
+        {
+          "hex": "#4f5e64",
+          "count": 10,
+          "cameras": [
+            "cam7",
+            "cam8"
+          ],
+          "camera_count": 2,
+          "percentage": 90.9090909090909
+        },
+        {
+          "hex": "#565357",
+          "count": 1,
+          "cameras": [
+            "cam8"
+          ],
+          "camera_count": 1,
+          "percentage": 9.090909090909092
+        }
+      ],
+      "primary_hex": "#4f5e64",
+      "color_diversity": 2
+    },
+    "34": {
+      "dominant_colors": [
+        {
+          "hex": "#494b51",
+          "count": 8,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#494b51",
+      "color_diversity": 1
+    },
+    "35": {
+      "dominant_colors": [
+        {
+          "hex": "#8b858a",
+          "count": 7,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#8b858a",
+      "color_diversity": 1
+    },
+    "36": {
+      "dominant_colors": [
+        {
+          "hex": "#697a80",
+          "count": 2,
+          "cameras": [
+            "cam7"
+          ],
+          "camera_count": 1,
+          "percentage": 100.0
+        }
+      ],
+      "primary_hex": "#697a80",
+      "color_diversity": 1
+    }
+  }
+}

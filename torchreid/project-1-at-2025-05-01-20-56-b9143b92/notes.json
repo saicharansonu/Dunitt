@@ -1,0 +1,77 @@
+{
+  "categories": [
+    {
+      "id": 0,
+      "name": "Left Ankle"
+    },
+    {
+      "id": 1,
+      "name": "Left Ear"
+    },
+    {
+      "id": 2,
+      "name": "Left Elbow"
+    },
+    {
+      "id": 3,
+      "name": "Left Eye"
+    },
+    {
+      "id": 4,
+      "name": "Left Hip"
+    },
+    {
+      "id": 5,
+      "name": "Left Knee"
+    },
+    {
+      "id": 6,
+      "name": "Left Shoulder"
+    },
+    {
+      "id": 7,
+      "name": "Left Wrist"
+    },
+    {
+      "id": 8,
+      "name": "Nose"
+    },
+    {
+      "id": 9,
+      "name": "Right Ankle"
+    },
+    {
+      "id": 10,
+      "name": "Right Ear"
+    },
+    {
+      "id": 11,
+      "name": "Right Elbow"
+    },
+    {
+      "id": 12,
+      "name": "Right Eye"
+    },
+    {
+      "id": 13,
+      "name": "Right Hip"
+    },
+    {
+      "id": 14,
+      "name": "Right Knee"
+    },
+    {
+      "id": 15,
+      "name": "Right Shoulder"
+    },
+    {
+      "id": 16,
+      "name": "Right Wrist"
+    }
+  ],
+  "info": {
+    "year": 2025,
+    "version": "1.0",
+    "contributor": "Label Studio"
+  }
+}

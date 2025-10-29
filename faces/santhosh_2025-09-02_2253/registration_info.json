@@ -1,0 +1,47 @@
+{
+  "registrationId": "2c5d6d3e-89ec-47ae-8f1c-26ca6e1da029",
+  "candidateName": "Santhosh",
+  "registrationDate": "2025-09-02T17:23:00.029Z",
+  "originalData": {
+    "id": "2c5d6d3e-89ec-47ae-8f1c-26ca6e1da029",
+    "firstName": "Santhosh",
+    "lastName": "Andepally",
+    "email": "santhosh@gmail.com",
+    "phone": "9876543212",
+    "dateOfBirth": "1989-03-18",
+    "emergencyContact": "Sonu",
+    "emergencyPhone": "1234567898",
+    "fitnessGoals": "activity",
+    "fitnessStage": "less_than_6_months",
+    "medicalConditions": "Slight back pain",
+    "gymId": "default",
+    "photos": [
+      {
+        "filename": "3fdc579f-f314-4517-9cf6-1762697c0178_camera_photo_1756832895393.jpg",
+        "originalName": "camera_photo_1756832895393.jpg",
+        "mimetype": "image/jpeg",
+        "size": 74010,
+        "path": "/api/files/download/2c5d6d3e-89ec-47ae-8f1c-26ca6e1da029/3fdc579f-f314-4517-9cf6-1762697c0178_camera_photo_1756832895393.jpg"
+      },
+      {
+        "filename": "1eea6d39-5bb6-458f-ae87-5fe245a921e1_camera_photo_1756832897466.jpg",
+        "originalName": "camera_photo_1756832897466.jpg",
+        "mimetype": "image/jpeg",
+        "size": 72313,
+        "path": "/api/files/download/2c5d6d3e-89ec-47ae-8f1c-26ca6e1da029/1eea6d39-5bb6-458f-ae87-5fe245a921e1_camera_photo_1756832897466.jpg"
+      },
+      {
+        "filename": "a51f3c82-3c47-48e5-afce-5303a19ea0cb_camera_photo_1756832898020.jpg",
+        "originalName": "camera_photo_1756832898020.jpg",
+        "mimetype": "image/jpeg",
+        "size": 70870,
+        "path": "/api/files/download/2c5d6d3e-89ec-47ae-8f1c-26ca6e1da029/a51f3c82-3c47-48e5-afce-5303a19ea0cb_camera_photo_1756832898020.jpg"
+      }
+    ],
+    "timestamp": "2025-09-02T17:22:38.091Z",
+    "status": "pending",
+    "queuedAt": "2025-09-02T17:22:38.130Z"
+  },
+  "processedBy": "KarmiQ Local Polling System",
+  "photoCount": 3
+}

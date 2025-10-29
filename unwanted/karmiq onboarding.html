@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KarmiQ - User Onboarding</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .video-container {
+            position: relative;
+            margin: 20px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-size: 18px;
+            z-index: 10;
+        }
+
+        .face-guide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 250px;
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            z-index: 5;
+        }
+
+        .instruction {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e5e9;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .pose-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .recording-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            display: none;
+            z-index: 15;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .pose-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .pose-item.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .pose-item.completed::after {
+            content: '✅';
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .pose-item.current {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+            animation: currentPose 2s infinite;
+        }
+
+        .pose-item.current::after {
+            content: '🎥';
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        @keyframes currentPose {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .camera-permission-guide {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .permission-steps {
+            margin: 15px 0;
+        }
+
+        .permission-step {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 3px solid #28a745;
+        }
+
+        .browser-help {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .help-section {
+            margin: 12px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .help-section ul {
+            margin: 8px 0 0 20px;
+            padding: 0;
+        }
+
+        .help-section li {
+            margin: 4px 0;
+        }
+
+        .camera-test {
+            background: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .retry-section {
+            background: #ffebee;
+            border: 1px solid #ffcdd2;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">KarmiQ</div>
+        <div class="subtitle">Smart Gym Performance Tracking</div>
+
+        <!-- Step 1: User Details -->
+        <div class="step active" id="step1">
+            <h2>Welcome! Let's get you started</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 25%"></div>
+            </div>
+            
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" min="16" max="100" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="fitnessLevel">Fitness Level</label>
+                    <select id="fitnessLevel" required>
+                        <option value="">Select your level</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="goals">Primary Fitness Goals</label>
+                    <select id="goals" required>
+                        <option value="">Select your goal</option>
+                        <option value="weight_loss">Weight Loss</option>
+                        <option value="muscle_gain">Muscle Gain</option>
+                        <option value="strength">Strength Training</option>
+                        <option value="endurance">Endurance</option>
+                        <option value="general">General Fitness</option>
+                    </select>
+                </div>
+                
+                <button type="button" class="btn" onclick="nextStep()">Continue to Face Registration</button>
+            </form>
+        </div>
+
+        <!-- Step 2: Camera Setup -->
+        <div class="step" id="step2">
+            <h2>Face Registration Setup</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 50%"></div>
+            </div>
+            
+            <div class="instruction">
+                <strong>Privacy Notice:</strong> Your face data will be used only for workout tracking and will be securely stored on the gym's local system.
+            </div>
+
+            <div class="camera-permission-guide" id="permissionGuide">
+                <h3>📷 Camera Access Required</h3>
+                <p>To create your face recognition profile, we need access to your camera. Please follow these steps:</p>
+                
+                <div class="permission-steps">
+                    <div class="permission-step">
+                        <strong>1.</strong> Click "Enable Camera" below
+                    </div>
+                    <div class="permission-step">
+                        <strong>2.</strong> When prompted, click "Allow" or "Yes" in your browser
+                    </div>
+                    <div class="permission-step">
+                        <strong>3.</strong> If blocked, look for the camera icon 📷 in your address bar
+                    </div>
+                </div>
+
+                <div class="browser-help" id="browserHelp" style="display:none;">
+                    <h4>🔧 Troubleshooting Camera Access:</h4>
+                    <div class="help-section">
+                        <strong>Chrome/Edge:</strong>
+                        <ul>
+                            <li>Click the camera icon 📷 in the address bar</li>
+                            <li>Select "Always allow" and click "Done"</li>
+                            <li>Refresh the page and try again</li>
+                        </ul>
+                    </div>
+                    <div class="help-section">
+                        <strong>Safari:</strong>
+                        <ul>
+                            <li>Go to Safari → Settings → Websites → Camera</li>
+                            <li>Find this website and set to "Allow"</li>
+                            <li>Refresh the page</li>
+                        </ul>
+                    </div>
+                    <div class="help-section">
+                        <strong>Firefox:</strong>
+                        <ul>
+                            <li>Click the shield icon in the address bar</li>
+                            <li>Click "Enable Camera"</li>
+                            <li>Refresh the page</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="video-container" id="videoContainer" style="display:none;">
+                <video id="video" autoplay muted playsinline></video>
+                <div class="video-overlay" id="videoOverlay">
+                    <div>Initializing camera...</div>
+                </div>
+                <div class="face-guide" id="faceGuide" style="display:none;"></div>
+            </div>
+
+            <div class="status" id="cameraStatus" style="display:none;"></div>
+            
+            <button type="button" class="btn" id="enableCameraBtn" onclick="requestCameraAccess()">📷 Enable Camera</button>
+            <button type="button" class="btn" onclick="showBrowserHelp()" id="helpBtn" style="display:none;">Need Help?</button>
+            <button type="button" class="btn" onclick="prevStep()">Back</button>
+        </div>
+
+        <!-- Step 3: Face Capture -->
+        <div class="step" id="step3">
+            <h2>Face Registration Process</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%"></div>
+            </div>
+            
+            <div class="instruction">
+                <strong>Instructions:</strong> Please follow the prompts and move your head to different positions. Keep your face within the oval guide.
+            </div>
+            
+            <div class="video-container">
+                <video id="captureVideo" autoplay muted playsinline></video>
+                <div class="face-guide"></div>
+                <div class="recording-indicator" id="recordingIndicator">🔴 REC</div>
+            </div>
+            
+            <div class="pose-grid" id="poseGrid">
+                <div class="pose-item current" id="pose-center">Center Position</div>
+                <div class="pose-item" id="pose-left">Look Left</div>
+                <div class="pose-item" id="pose-right">Look Right</div>
+                <div class="pose-item" id="pose-up">Look Up</div>
+                <div class="pose-item" id="pose-down">Look Down</div>
+                <div class="pose-item" id="pose-tilt-left">Tilt Left</div>
+                <div class="pose-item" id="pose-tilt-right">Tilt Right</div>
+                <div class="pose-item" id="pose-profile-left">Left Profile</div>
+                <div class="pose-item" id="pose-profile-right">Right Profile</div>
+            </div>
+            
+            <div class="status info" id="captureStatus">
+                📹 Ready to record face videos for recognition training
+            </div>
+            
+            <div class="instruction" id="recordingInstruction" style="display:none;">
+                <strong id="poseInstruction">Position your face in the center and click "Start Recording"</strong>
+                <div style="margin-top: 10px;">
+                    <span id="countdown" style="font-size: 1.2rem; color: #667eea;"></span>
+                </div>
+            </div>
+            
+            <button type="button" class="btn" id="captureBtn" onclick="startVideoRecording()">🎥 Start Video Recording</button>
+            <button type="button" class="btn" onclick="prevStep()">Back</button>
+        </div>
+
+        <!-- Step 4: Completion -->
+        <div class="step" id="step4">
+            <h2>Registration Complete!</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 100%"></div>
+            </div>
+            
+            <div class="status success" id="finalStatus">
+                🎉 Welcome to KarmiQ! Your profile has been created successfully.
+            </div>
+            
+            <div class="instruction">
+                <p><strong>What's Next?</strong></p>
+                <p>• Your face profile has been registered with the gym's system</p>
+                <p>• Start your workout and KarmiQ will automatically track your performance</p>
+                <p>• Check the gym's leaderboard and earn badges as you progress</p>
+                <p>• Receive personalized workout recommendations</p>
+            </div>
+            
+            <button type="button" class="btn" onclick="completeRegistration()">Get Started!</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let stream = null;
+        let captureData = [];
+        let currentPose = 0;
+        let userData = {};
+        let captureInterval = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+        
+        const poses = [
+            { id: 'center', name: 'Center Position', duration: 3000, instruction: 'Look straight at the camera' },
+            { id: 'left', name: 'Look Left', duration: 2000, instruction: 'Turn your head left slowly' },
+            { id: 'right', name: 'Look Right', duration: 2000, instruction: 'Turn your head right slowly' },
+            { id: 'up', name: 'Look Up', duration: 2000, instruction: 'Tilt your head up slightly' },
+            { id: 'down', name: 'Look Down', duration: 2000, instruction: 'Tilt your head down slightly' },
+            { id: 'tilt-left', name: 'Tilt Left', duration: 2000, instruction: 'Tilt your head to the left' },
+            { id: 'tilt-right', name: 'Tilt Right', duration: 2000, instruction: 'Tilt your head to the right' },
+            { id: 'profile-left', name: 'Left Profile', duration: 2500, instruction: 'Show your left profile' },
+            { id: 'profile-right', name: 'Right Profile', duration: 2500, instruction: 'Show your right profile' }
+        ];
+
+        function nextStep() {
+            if (currentStep === 1) {
+                if (!validateUserForm()) return;
+                collectUserData();
+            }
+            
+            if (currentStep < 4) {
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                currentStep++;
+                document.getElementById(`step${currentStep}`).classList.add('active');
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                currentStep--;
+                document.getElementById(`step${currentStep}`).classList.add('active');
+            }
+        }
+
+        function validateUserForm() {
+            const form = document.getElementById('userForm');
+            const inputs = form.querySelectorAll('input[required], select[required]');
+            
+            for (let input of inputs) {
+                if (!input.value.trim()) {
+                    input.focus();
+                    alert(`Please fill in the ${input.previousElementSibling.textContent}`);
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        function collectUserData() {
+            userData = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                age: document.getElementById('age').value,
+                fitnessLevel: document.getElementById('fitnessLevel').value,
+                goals: document.getElementById('goals').value,
+                registrationTime: new Date().toISOString(),
+                gymId: getGymId(),
+                deviceId: getDeviceId()
+            };
+        }
+
+        async function requestCameraAccess() {
+            const enableBtn = document.getElementById('enableCameraBtn');
+            const helpBtn = document.getElementById('helpBtn');
+            const statusEl = document.getElementById('cameraStatus');
+            const videoContainer = document.getElementById('videoContainer');
+            
+            enableBtn.textContent = '⏳ Requesting camera access...';
+            enableBtn.disabled = true;
+            
+            statusEl.style.display = 'block';
+            statusEl.className = 'status info';
+            statusEl.textContent = 'Please allow camera access in the browser prompt...';
+            
+            try {
+                // First check if camera is available
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(device => device.kind === 'videoinput');
+                
+                if (videoInputs.length === 0) {
+                    throw new Error('No camera found on this device');
+                }
+                
+                // Request camera permission with detailed constraints
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280, min: 640 }, 
+                        height: { ideal: 720, min: 480 },
+                        facingMode: 'user',
+                        frameRate: { ideal: 30, min: 15 }
+                    },
+                    audio: false
+                });
+                
+                // Camera access successful
+                await initializeCamera();
+                
+            } catch (error) {
+                handleCameraError(error, enableBtn, helpBtn, statusEl);
+            }
+        }
+
+        async function initializeCamera() {
+            const video = document.getElementById('video');
+            const captureVideo = document.getElementById('captureVideo');
+            const videoContainer = document.getElementById('videoContainer');
+            const statusEl = document.getElementById('cameraStatus');
+            const enableBtn = document.getElementById('enableCameraBtn');
+            
+            video.srcObject = stream;
+            captureVideo.srcObject = stream;
+            
+            // Wait for video to load
+            video.onloadedmetadata = () => {
+                videoContainer.style.display = 'block';
+                document.getElementById('videoOverlay').style.display = 'none';
+                document.getElementById('faceGuide').style.display = 'block';
+                
+                statusEl.className = 'status success';
+                statusEl.textContent = '✅ Camera ready! You can proceed to face registration.';
+                
+                enableBtn.textContent = '✅ Camera Enabled';
+                enableBtn.style.background = '#28a745';
+                
+                // Setup MediaRecorder
+                setupMediaRecorder();
+                
+                // Auto-advance after a moment
+                setTimeout(() => {
+                    nextStep();
+                }, 1500);
+            };
+            
+            video.onerror = (error) => {
+                console.error('Video element error:', error);
+                statusEl.className = 'status error';
+                statusEl.textContent = '❌ Error loading camera feed. Please try refreshing the page.';
+            };
+        }
+
+        function handleCameraError(error, enableBtn, helpBtn, statusEl) {
+            console.error('Camera access error:', error);
+            
+            enableBtn.disabled = false;
+            enableBtn.textContent = '🔄 Try Again';
+            helpBtn.style.display = 'inline-block';
+            
+            let errorMessage = '';
+            let errorClass = 'status error';
+            
+            switch(error.name) {
+                case 'NotAllowedError':
+                    errorMessage = '❌ Camera access denied. Please click "Need Help?" below for instructions on how to enable camera access.';
+                    break;
+                case 'NotFoundError':
+                    errorMessage = '❌ No camera found on this device. Please ensure you have a working camera connected.';
+                    break;
+                case 'NotReadableError':
+                    errorMessage = '❌ Camera is being used by another application. Please close other camera apps and try again.';
+                    break;
+                case 'OverconstrainedError':
+                    errorMessage = '⚠️ Camera doesn\'t meet requirements. Trying with basic settings...';
+                    errorClass = 'status info';
+                    // Try again with basic constraints
+                    setTimeout(() => requestBasicCamera(), 2000);
+                    break;
+                case 'SecurityError':
+                    errorMessage = '🔒 Camera access blocked due to security settings. Please check your browser security settings.';
+                    break;
+                default:
+                    if (error.message.includes('No camera found')) {
+                        errorMessage = '❌ No camera detected. Please connect a camera and refresh the page.';
+                    } else {
+                        errorMessage = `❌ Camera error: ${error.message || 'Unknown error occurred'}`;
+                    }
+            }
+            
+            statusEl.className = errorClass;
+            statusEl.textContent = errorMessage;
+        }
+
+        async function requestBasicCamera() {
+            const statusEl = document.getElementById('cameraStatus');
+            
+            try {
+                statusEl.textContent = '🔄 Trying with basic camera settings...';
+                
+                // Fallback with minimal constraints
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true,
+                    audio: false
+                });
+                
+                await initializeCamera();
+                
+            } catch (fallbackError) {
+                console.error('Fallback camera request failed:', fallbackError);
+                statusEl.className = 'status error';
+                statusEl.textContent = '❌ Unable to access camera even with basic settings. Please check your device and browser permissions.';
+            }
+        }
+
+        function showBrowserHelp() {
+            const helpSection = document.getElementById('browserHelp');
+            const helpBtn = document.getElementById('helpBtn');
+            
+            if (helpSection.style.display === 'none') {
+                helpSection.style.display = 'block';
+                helpBtn.textContent = 'Hide Help';
+            } else {
+                helpSection.style.display = 'none';
+                helpBtn.textContent = 'Need Help?';
+            }
+        }
+
+        // Check if camera permissions are already granted
+        async function checkCameraPermissions() {
+            try {
+                const permission = await navigator.permissions.query({ name: 'camera' });
+                return permission.state;
+            } catch (error) {
+                // Permissions API not supported, can't check
+                return 'unknown';
+            }
+        }
+
+        // Enhanced start camera function
+        async function startCamera() {
+            // This function is kept for backward compatibility
+            await requestCameraAccess();
+        }
+
+        function setupMediaRecorder() {
+            if (!stream) return;
+            
+            try {
+                const options = {
+                    mimeType: 'video/webm;codecs=vp8',
+                    videoBitsPerSecond: 2500000 // 2.5 Mbps for good quality
+                };
+                
+                // Fallback for different browsers
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    options.mimeType = 'video/webm';
+                    if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                        options.mimeType = 'video/mp4';
+                    }
+                }
+                
+                mediaRecorder = new MediaRecorder(stream, options);
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType });
+                    const pose = poses[currentPose];
+                    
+                    // Convert blob to base64 for storage/transmission
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        captureData.push({
+                            pose: pose.id,
+                            poseName: pose.name,
+                            video: reader.result,
+                            duration: pose.duration,
+                            timestamp: Date.now(),
+                            mimeType: mediaRecorder.mimeType
+                        });
+                        
+                        recordedChunks = [];
+                        processNextPose();
+                    };
+                    reader.readAsDataURL(blob);
+                };
+                
+            } catch (error) {
+                console.error('MediaRecorder setup error:', error);
+                alert('Video recording not supported on this device. Please use a different browser or device.');
+            }
+        }
+
+        function startVideoRecording() {
+            if (!mediaRecorder) {
+                alert('Video recording not available. Please try refreshing the page.');
+                return;
+            }
+            
+            if (isRecording) return;
+            
+            const captureBtn = document.getElementById('captureBtn');
+            const statusEl = document.getElementById('captureStatus');
+            const instructionEl = document.getElementById('recordingInstruction');
+            
+            captureBtn.textContent = '🎥 Recording...';
+            captureBtn.disabled = true;
+            captureBtn.style.background = '#dc3545';
+            
+            statusEl.style.display = 'none';
+            instructionEl.style.display = 'block';
+            
+            currentPose = 0;
+            captureData = [];
+            isRecording = true;
+            
+            recordNextPose();
+        }
+
+        function recordNextPose() {
+            if (currentPose >= poses.length) {
+                completeVideoRecording();
+                return;
+            }
+            
+            const pose = poses[currentPose];
+            const poseEl = document.getElementById(`pose-${pose.id}`);
+            const instructionEl = document.getElementById('poseInstruction');
+            const countdownEl = document.getElementById('countdown');
+            
+            // Update UI for current pose
+            document.querySelectorAll('.pose-item').forEach(item => {
+                item.classList.remove('current', 'completed');
+            });
+            
+            if (poseEl) {
+                poseEl.classList.add('current');
+            }
+            
+            instructionEl.textContent = pose.instruction;
+            
+            // Give user 2 seconds to prepare
+            let prepTime = 2;
+            countdownEl.textContent = `Get ready... ${prepTime}`;
+            countdownEl.style.color = '#ffc107';
+            
+            const prepInterval = setInterval(() => {
+                prepTime--;
+                if (prepTime > 0) {
+                    countdownEl.textContent = `Get ready... ${prepTime}`;
+                } else {
+                    clearInterval(prepInterval);
+                    startRecordingForPose(pose);
+                }
+            }, 1000);
+        }
+
+        function startRecordingForPose(pose) {
+            const countdownEl = document.getElementById('countdown');
+            const recordingIndicator = document.getElementById('recordingIndicator');
+            
+            countdownEl.textContent = '🔴 RECORDING';
+            countdownEl.style.color = '#dc3545';
+            recordingIndicator.style.display = 'block';
+            
+            // Start recording
+            recordedChunks = [];
+            mediaRecorder.start();
+            
+            // Show remaining time countdown
+            let remainingTime = Math.ceil(pose.duration / 1000);
+            const timeInterval = setInterval(() => {
+                remainingTime--;
+                if (remainingTime > 0) {
+                    countdownEl.textContent = `🔴 RECORDING (${remainingTime}s)`;
+                } else {
+                    clearInterval(timeInterval);
+                }
+            }, 1000);
+            
+            // Record for specified duration
+            setTimeout(() => {
+                if (mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                    recordingIndicator.style.display = 'none';
+                }
+            }, pose.duration);
+        }
+
+        function processNextPose() {
+            const pose = poses[currentPose];
+            const poseEl = document.getElementById(`pose-${pose.id}`);
+            const countdownEl = document.getElementById('countdown');
+            
+            if (poseEl) {
+                poseEl.classList.remove('current');
+                poseEl.classList.add('completed');
+            }
+            
+            countdownEl.textContent = '✅ Recorded!';
+            countdownEl.style.color = '#28a745';
+            
+            currentPose++;
+            
+            // Wait a moment before next pose
+            setTimeout(() => {
+                recordNextPose();
+            }, 1000);
+        }
+
+        function completeVideoRecording() {
+            const captureBtn = document.getElementById('captureBtn');
+            const statusEl = document.getElementById('captureStatus');
+            const instructionEl = document.getElementById('recordingInstruction');
+            const countdownEl = document.getElementById('countdown');
+            
+            isRecording = false;
+            
+            captureBtn.textContent = '✅ Recording Complete';
+            captureBtn.style.background = '#28a745';
+            
+            instructionEl.style.display = 'none';
+            statusEl.style.display = 'block';
+            statusEl.textContent = '🎉 All face videos recorded successfully! Processing...';
+            statusEl.className = 'status success';
+            
+            countdownEl.textContent = '';
+            
+            // Mark all poses as completed
+            document.querySelectorAll('.pose-item').forEach(item => {
+                item.classList.remove('current');
+                item.classList.add('completed');
+            });
+            
+            // Process and move to next step
+            setTimeout(() => {
+                sendVideoDataToDevice();
+                nextStep();
+            }, 2000);
+        }
+
+        async function sendDataToDevice() {
+            const payload = {
+                userData: userData,
+                faceData: captureData,
+                timestamp: new Date().toISOString()
+            };
+            
+            try {
+                // Send to local gym device
+                const response = await fetch('/api/register-user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (response.ok) {
+                    console.log('User registration data sent successfully');
+                } else {
+                    console.error('Failed to send registration data');
+                }
+            } catch (error) {
+                console.error('Error sending data:', error);
+                // In a real implementation, you might want to store data locally and retry
+            }
+            
+            // Also store locally as backup
+            localStorage.setItem('karmiq_registration_backup', JSON.stringify(payload));
+        }
+
+        function completeRegistration() {
+            // Clean up camera stream
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            // In a real app, this might redirect to a gym app or close the window
+            alert('Registration complete! You can now start your workout.');
+            
+            // For demo purposes, reset to beginning
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }
+
+        function getGymId() {
+            // This would typically come from URL parameters or device configuration
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('gym_id') || 'default_gym';
+        }
+
+        function getDeviceId() {
+            // This would be configured on the device
+            return localStorage.getItem('device_id') || generateDeviceId();
+        }
+
+        function generateDeviceId() {
+            const deviceId = 'device_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('device_id', deviceId);
+            return deviceId;
+        }
+
+        // Handle page visibility to pause/resume camera
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && stream) {
+                stream.getVideoTracks().forEach(track => track.enabled = false);
+            } else if (!document.hidden && stream) {
+                stream.getVideoTracks().forEach(track => track.enabled = true);
+            }
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

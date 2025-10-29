@@ -1,0 +1,47 @@
+{
+  "registrationId": "bbde7f7d-4086-4ec6-b806-4fe814284f1d",
+  "candidateName": "KCR",
+  "registrationDate": "2025-09-03T16:47:00.022Z",
+  "originalData": {
+    "id": "bbde7f7d-4086-4ec6-b806-4fe814284f1d",
+    "firstName": "KCR",
+    "lastName": "bachupally",
+    "email": "kcr@gmail.com",
+    "phone": "9876543213",
+    "dateOfBirth": "1999-10-05",
+    "emergencyContact": "sonu",
+    "emergencyPhone": "345678765434",
+    "fitnessGoals": "weight_loss",
+    "fitnessStage": "less_than_1_month",
+    "medicalConditions": "Obese, lungs efected",
+    "gymId": "default",
+    "photos": [
+      {
+        "filename": "464468ef-b284-48ec-84c4-1d56d9574821_camera_photo_1756917990264.jpg",
+        "originalName": "camera_photo_1756917990264.jpg",
+        "mimetype": "image/jpeg",
+        "size": 85390,
+        "path": "/api/files/download/bbde7f7d-4086-4ec6-b806-4fe814284f1d/464468ef-b284-48ec-84c4-1d56d9574821_camera_photo_1756917990264.jpg"
+      },
+      {
+        "filename": "ea6191ce-27a0-4a61-b351-dfdb2c0b28d3_camera_photo_1756917990858.jpg",
+        "originalName": "camera_photo_1756917990858.jpg",
+        "mimetype": "image/jpeg",
+        "size": 84935,
+        "path": "/api/files/download/bbde7f7d-4086-4ec6-b806-4fe814284f1d/ea6191ce-27a0-4a61-b351-dfdb2c0b28d3_camera_photo_1756917990858.jpg"
+      },
+      {
+        "filename": "b6f0f0a9-2de3-4fe4-a78c-ac27e40074bf_camera_photo_1756917991360.jpg",
+        "originalName": "camera_photo_1756917991360.jpg",
+        "mimetype": "image/jpeg",
+        "size": 83060,
+        "path": "/api/files/download/bbde7f7d-4086-4ec6-b806-4fe814284f1d/b6f0f0a9-2de3-4fe4-a78c-ac27e40074bf_camera_photo_1756917991360.jpg"
+      }
+    ],
+    "timestamp": "2025-09-03T16:46:42.026Z",
+    "status": "pending",
+    "queuedAt": "2025-09-03T16:46:42.050Z"
+  },
+  "processedBy": "KarmiQ Local Polling System",
+  "photoCount": 3
+}

@@ -1,0 +1,57 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: exercise-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - exercise-monitoring
+    # Use default Prometheus config and add scrape configs via API later
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: exercise-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
+    networks:
+      - exercise-monitoring
+    depends_on:
+      - prometheus
+
+  redis:
+    image: redis:alpine
+    container_name: exercise-redis
+    ports:
+      - "6378:6378"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - exercise-monitoring
+    command: redis-server --appendonly yes
+
+  # Simplified monitoring without node-exporter and cadvisor for Windows compatibility
+  
+volumes:
+  prometheus_data:
+  grafana_data:
+  redis_data:
+
+networks:
+  exercise-monitoring:
+    driver: bridge

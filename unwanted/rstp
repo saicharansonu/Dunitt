@@ -1,0 +1,278 @@
+# Replace your run_live_inference function with this improved version
+# Add these imports at the top of your file
+from threading import Thread, Lock
+import queue
+
+def run_live_inference(camera_id=0, show_skeleton=True):
+    """Main inference loop with improved RTSP handling"""
+    
+    # RTSP Configuration
+    username = "Saicharan12"
+    password = "Saicharan%40123"
+    ip = "192.168.0.131"
+    rtsp_url = f"rtsp://{username}:{password}@{ip}:554/stream2"
+    
+    # Initialize RTSP stream handler
+    stream = RTSPStreamHandler(rtsp_url, buffer_size=1, reconnect_delay=2.0)
+    
+    try:
+        stream.start()
+        print("[RTSP] Stream started successfully")
+    except RuntimeError as e:
+        print(f"[ERROR] Failed to start stream: {e}")
+        return
+    
+    print("\n" + "="*60)
+    print("EXERCISE CLASSIFIER - MOVEMENT-BASED LOCKING")
+    print("="*60)
+    print("Stream optimizations:")
+    print("- TCP transport for reliability")
+    print("- Automatic error recovery")
+    print("- Minimal buffering for low latency")
+    print("\nHow it works:")
+    print("- Exercise locks during movement")
+    print("- Rest for 7 seconds to change exercise")
+    print("\nControls: q=Quit | s=Skeleton | r=Reset | i=Info")
+    print("="*60 + "\n")
+    
+    # Initialize classifier
+    classifier = ExerciseClassifierWithLocking(
+        exercise_model, label_encoder,
+        lock_frames=30, confidence_threshold=0.7, cooldown_duration=7.0
+    )
+    
+    fps_start = cv2.getTickCount()
+    fps_counter = 0
+    fps_display = 0
+    frame_skip_count = 0
+    max_frame_skip = 5
+
+    cv2.namedWindow("Exercise Classifier", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("Exercise Classifier", 800, 600)
+    
+    try:
+        while True:
+            # Read frame with timeout
+            ret, frame = stream.read(timeout=1.0)
+            
+            if not ret or frame is None:
+                frame_skip_count += 1
+                
+                # Check if too many consecutive frame drops
+                if frame_skip_count > max_frame_skip:
+                    print(f"[WARNING] {frame_skip_count} consecutive frame drops")
+                    stats = stream.get_stats()
+                    print(f"[STATS] Frames: {stats['frames']}, Errors: {stats['errors']}, "
+                          f"Error Rate: {stats['error_rate']:.2%}, Alive: {stats['is_alive']}")
+                    frame_skip_count = 0
+                
+                # Brief pause before retry
+                time.sleep(0.01)
+                continue
+            
+            # Successfully got frame
+            frame_skip_count = 0
+            
+            # Process frame
+            keypoints = get_keypoints_from_frame(frame, model_manager)
+            exercise, confidence, rep_count, phase, state, cooldown = classifier.update(keypoints, frame)
+            
+            # Draw visualizations
+            if show_skeleton and keypoints is not None:
+                frame = draw_keypoints(frame, keypoints, CONF_THRESH)
+            
+            frame = draw_results(frame, exercise, confidence, rep_count, phase, state, cooldown, fps_display)
+            
+            # Calculate FPS
+            fps_counter += 1
+            if fps_counter >= 10:
+                fps_end = cv2.getTickCount()
+                fps_display = fps_counter / ((fps_end - fps_start) / cv2.getTickFrequency())
+                fps_counter = 0
+                fps_start = cv2.getTickCount()
+            
+            # Display frame
+            cv2.imshow("Exercise Classifier", frame)
+            
+            # Handle keyboard input
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord('q'):
+                print("\n[INFO] Quitting...")
+                break
+            elif key == ord('s'):
+                show_skeleton = not show_skeleton
+                print(f"[INFO] Skeleton display: {'ON' if show_skeleton else 'OFF'}")
+            elif key == ord('r'):
+                classifier.reset()
+                print("[INFO] Classifier reset")
+            elif key == ord('i'):
+                stats = stream.get_stats()
+                print(f"\n[STREAM STATS]")
+                print(f"  Frames received: {stats['frames']}")
+                print(f"  Decode errors: {stats['errors']}")
+                print(f"  Error rate: {stats['error_rate']:.2%}")
+                print(f"  Stream alive: {stats['is_alive']}")
+                print(f"  Current FPS: {fps_display:.1f}\n")
+    
+    except KeyboardInterrupt:
+        print("\n[INFO] Interrupted by user")
+    
+    finally:
+        # Cleanup
+        stream.stop()
+        cv2.destroyAllWindows()
+        print("[INFO] Cleanup complete")
+
+
+# Also add the RTSPStreamHandler class before run_live_inference
+class RTSPStreamHandler:
+    """Robust RTSP stream handler with buffering and error recovery"""
+    
+    def __init__(self, rtsp_url, buffer_size=1, reconnect_delay=2.0):
+        self.rtsp_url = rtsp_url
+        self.buffer_size = buffer_size
+        self.reconnect_delay = reconnect_delay
+        
+        self.cap = None
+        self.frame_queue = queue.Queue(maxsize=buffer_size)
+        self.running = False
+        self.thread = None
+        self.lock = Lock()
+        
+        self.last_frame = None
+        self.frame_count = 0
+        self.error_count = 0
+        self.last_successful_read = time.time()
+        
+    def _create_capture(self):
+        """Create VideoCapture with optimal RTSP settings"""
+        # Set environment for FFMPEG options
+        import os
+        os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = (
+            "rtsp_transport;tcp|"
+            "buffer_size;512000|"
+            "max_delay;500000|"
+            "reorder_queue_size;0|"
+            "fflags;nobuffer"
+        )
+        
+        cap = cv2.VideoCapture(self.rtsp_url, cv2.CAP_FFMPEG)
+        
+        if not cap.isOpened():
+            return None
+        
+        # Critical RTSP optimizations
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # Minimize latency
+        
+        return cap
+    
+    def _reader_thread(self):
+        """Background thread for continuous frame reading"""
+        consecutive_failures = 0
+        max_failures = 30
+        
+        while self.running:
+            if self.cap is None or not self.cap.isOpened():
+                print(f"[RTSP] Reconnecting...")
+                self.cap = self._create_capture()
+                
+                if self.cap is None:
+                    time.sleep(self.reconnect_delay)
+                    continue
+                    
+                print("[RTSP] Reconnected")
+                consecutive_failures = 0
+            
+            ret, frame = self.cap.read()
+            
+            if ret:
+                consecutive_failures = 0
+                self.last_successful_read = time.time()
+                self.frame_count += 1
+                
+                with self.lock:
+                    self.last_frame = frame.copy()
+                
+                if self.frame_queue.full():
+                    try:
+                        self.frame_queue.get_nowait()
+                    except queue.Empty:
+                        pass
+                
+                try:
+                    self.frame_queue.put(frame, block=False)
+                except queue.Full:
+                    pass
+                    
+            else:
+                consecutive_failures += 1
+                self.error_count += 1
+                
+                time_since_success = time.time() - self.last_successful_read
+                
+                if consecutive_failures >= max_failures or time_since_success > 5.0:
+                    if self.cap:
+                        self.cap.release()
+                        self.cap = None
+                    time.sleep(0.1)
+                else:
+                    time.sleep(0.01)
+    
+    def start(self):
+        """Start the stream reader thread"""
+        if self.running:
+            return
+        
+        self.cap = self._create_capture()
+        if self.cap is None:
+            raise RuntimeError("Failed to connect to RTSP stream")
+        
+        self.running = True
+        self.thread = Thread(target=self._reader_thread, daemon=True)
+        self.thread.start()
+        
+        # Wait for first frame
+        timeout = 5.0
+        start = time.time()
+        while self.last_frame is None and (time.time() - start) < timeout:
+            time.sleep(0.1)
+        
+        if self.last_frame is None:
+            self.stop()
+            raise RuntimeError("No frames received within timeout")
+        
+        return True
+    
+    def read(self, timeout=1.0):
+        """Read the latest frame"""
+        if not self.running:
+            return False, None
+        
+        try:
+            frame = self.frame_queue.get(timeout=timeout)
+            return True, frame
+        except queue.Empty:
+            with self.lock:
+                if self.last_frame is not None:
+                    return True, self.last_frame.copy()
+            return False, None
+    
+    def stop(self):
+        """Stop the stream reader"""
+        self.running = False
+        if self.thread is not None:
+            self.thread.join(timeout=2.0)
+        if self.cap is not None:
+            self.cap.release()
+            self.cap = None
+    
+    def get_stats(self):
+        """Get stream statistics"""
+        return {
+            'frames': self.frame_count,
+            'errors': self.error_count,
+            'error_rate': self.error_count / max(self.frame_count, 1),
+            'is_alive': self.running and (time.time() - self.last_successful_read) < 2.0
+        }
+
+

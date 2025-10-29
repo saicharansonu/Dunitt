@@ -1,0 +1,28 @@
+{
+  "profile_generated_at": "2025-09-03T22:17:09.650540",
+  "profile_version": "1.0",
+  "user_data": {
+    "name": "KCR",
+    "age": 25,
+    "experience": "complete_beginner",
+    "fitness_stage": "less_than_1_month",
+    "goals": [
+      "weight loss",
+      "fat burning",
+      "cardio endurance"
+    ],
+    "notes": "",
+    "phone": "9876543213",
+    "email": "kcr@gmail.com",
+    "emergency_contact": "sonu",
+    "emergency_phone": "345678765434",
+    "medical_conditions": [
+      "Obese, lungs efected"
+    ],
+    "registration_id": "bbde7f7d-4086-4ec6-b806-4fe814284f1d",
+    "registration_date": "2025-09-03T16:47:00.022Z",
+    "photo_count": 3,
+    "weight": 70,
+    "height": 170
+  }
+}

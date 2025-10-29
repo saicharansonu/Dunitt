@@ -1,0 +1,47 @@
+{
+  "registrationId": "877f2955-7c5a-40ec-b212-5a8111332f34",
+  "candidateName": "abhinav",
+  "registrationDate": "2025-09-03T15:14:00.015Z",
+  "originalData": {
+    "id": "877f2955-7c5a-40ec-b212-5a8111332f34",
+    "firstName": "abhinav",
+    "lastName": "bantu",
+    "email": "bantuabhinav@gmail.com",
+    "phone": "1234567889",
+    "dateOfBirth": "2001-01-23",
+    "emergencyContact": "Sonu",
+    "emergencyPhone": "9876521332",
+    "fitnessGoals": "weight_loss",
+    "fitnessStage": "more_than_1_year",
+    "medicalConditions": "lactose intolerant, no curd",
+    "gymId": "default",
+    "photos": [
+      {
+        "filename": "e87ec195-a9f4-4132-ad4b-87eb378abed4_camera_photo_1756912296244.jpg",
+        "originalName": "camera_photo_1756912296244.jpg",
+        "mimetype": "image/jpeg",
+        "size": 101468,
+        "path": "/api/files/download/877f2955-7c5a-40ec-b212-5a8111332f34/e87ec195-a9f4-4132-ad4b-87eb378abed4_camera_photo_1756912296244.jpg"
+      },
+      {
+        "filename": "2f1499ce-9f36-48e9-9c49-b562a747d489_camera_photo_1756912296653.jpg",
+        "originalName": "camera_photo_1756912296653.jpg",
+        "mimetype": "image/jpeg",
+        "size": 101714,
+        "path": "/api/files/download/877f2955-7c5a-40ec-b212-5a8111332f34/2f1499ce-9f36-48e9-9c49-b562a747d489_camera_photo_1756912296653.jpg"
+      },
+      {
+        "filename": "b32d9b53-8438-4728-b04f-817dc0eec32f_camera_photo_1756912297053.jpg",
+        "originalName": "camera_photo_1756912297053.jpg",
+        "mimetype": "image/jpeg",
+        "size": 105444,
+        "path": "/api/files/download/877f2955-7c5a-40ec-b212-5a8111332f34/b32d9b53-8438-4728-b04f-817dc0eec32f_camera_photo_1756912297053.jpg"
+      }
+    ],
+    "timestamp": "2025-09-03T15:13:00.088Z",
+    "status": "pending",
+    "queuedAt": "2025-09-03T15:13:00.133Z"
+  },
+  "processedBy": "KarmiQ Local Polling System",
+  "photoCount": 3
+}

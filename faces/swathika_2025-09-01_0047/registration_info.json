@@ -1,0 +1,47 @@
+{
+  "registrationId": "60be32b3-2620-44e2-be8a-3d64343ef73b",
+  "candidateName": "swathika",
+  "registrationDate": "2025-09-01T19:17:00.020Z",
+  "originalData": {
+    "id": "60be32b3-2620-44e2-be8a-3d64343ef73b",
+    "firstName": "swathika",
+    "lastName": "borra",
+    "email": "swatika@gmail.com",
+    "phone": "12345678987",
+    "dateOfBirth": "2000-11-17",
+    "emergencyContact": "sai",
+    "emergencyPhone": "9876543212",
+    "fitnessGoals": "weight_loss",
+    "fitnessStage": "less_than_1_month",
+    "medicalConditions": "None",
+    "gymId": "default",
+    "photos": [
+      {
+        "filename": "fa289ddb-c30d-45bf-8cb1-9281ee51498e_camera_photo_1756754186419.jpg",
+        "originalName": "camera_photo_1756754186419.jpg",
+        "mimetype": "image/jpeg",
+        "size": 64580,
+        "path": "/api/files/download/60be32b3-2620-44e2-be8a-3d64343ef73b/fa289ddb-c30d-45bf-8cb1-9281ee51498e_camera_photo_1756754186419.jpg"
+      },
+      {
+        "filename": "a630dfa4-8a3c-402a-8a0d-b082c720f889_camera_photo_1756754187232.jpg",
+        "originalName": "camera_photo_1756754187232.jpg",
+        "mimetype": "image/jpeg",
+        "size": 60958,
+        "path": "/api/files/download/60be32b3-2620-44e2-be8a-3d64343ef73b/a630dfa4-8a3c-402a-8a0d-b082c720f889_camera_photo_1756754187232.jpg"
+      },
+      {
+        "filename": "73c77bd8-f6cb-4419-a928-e7ad3a94b771_camera_photo_1756754187787.jpg",
+        "originalName": "camera_photo_1756754187787.jpg",
+        "mimetype": "image/jpeg",
+        "size": 65723,
+        "path": "/api/files/download/60be32b3-2620-44e2-be8a-3d64343ef73b/73c77bd8-f6cb-4419-a928-e7ad3a94b771_camera_photo_1756754187787.jpg"
+      }
+    ],
+    "timestamp": "2025-09-01T19:16:29.836Z",
+    "status": "pending",
+    "queuedAt": "2025-09-01T19:16:29.848Z"
+  },
+  "processedBy": "KarmiQ Local Polling System",
+  "photoCount": 3
+}

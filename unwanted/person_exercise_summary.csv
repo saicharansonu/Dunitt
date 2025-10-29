@@ -1,0 +1,17 @@
+Global_ID,User_Name,Total_Steps,Total_Arm_Reps,Total_Leg_Reps,Total_Pushup_Reps,Total_Exercise_Reps,Total_Calories_Burned,Unique_Muscle_Groups_Worked,Primary_Exercise_Type,Cameras_Used
+1,Charan,12,0,0,0,0,0.0,biceps;shoulders;triceps,cardio,cam2;cam3;cam4;cam5;cam6
+2,ID_2,11,2,0,0,2,0.0,biceps,arm_exercises,cam7
+3,ID_3,3,0,0,0,0,0.0,biceps,cardio,cam7
+4,ID_4,0,0,0,0,0,0.0,triceps,cardio,cam6
+5,ID_5,0,0,0,0,0,0.0,shoulders;triceps,cardio,cam5;cam6
+6,ID_6,1,0,0,0,0,0.0,shoulders,cardio,cam4
+7,ID_7,0,0,0,0,0,0.0,shoulders,cardio,cam4
+8,ID_8,4,0,0,0,0,0.0,biceps,cardio,cam7
+9,ID_9,0,0,0,0,0,0.0,shoulders,cardio,cam4
+10,ID_10,2,0,0,0,0,0.0,triceps,cardio,cam7
+11,ID_11,0,0,0,0,0,0.0,shoulders,cardio,cam4
+12,ID_12,0,0,0,0,0,0.0,shoulders,cardio,cam4
+13,ID_13,3,0,0,0,0,0.0,triceps,cardio,cam2
+14,ID_14,0,0,0,0,0,0.0,shoulders,cardio,cam7
+15,ID_15,0,0,0,0,0,0.0,triceps,cardio,cam7
+16,ID_16,0,0,0,0,0,0.0,triceps,cardio,cam7

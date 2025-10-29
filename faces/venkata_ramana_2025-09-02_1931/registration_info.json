@@ -1,0 +1,47 @@
+{
+  "registrationId": "a5f7ed3e-9a3c-4ada-80b3-23c47569c787",
+  "candidateName": "Venkata ramana",
+  "registrationDate": "2025-09-02T14:01:00.027Z",
+  "originalData": {
+    "id": "a5f7ed3e-9a3c-4ada-80b3-23c47569c787",
+    "firstName": "Venkata ramana",
+    "lastName": "gadi",
+    "email": "gvramana@gmail.com",
+    "phone": "9505832933",
+    "dateOfBirth": "1973-08-13",
+    "emergencyContact": "sai",
+    "emergencyPhone": "9876543212",
+    "fitnessGoals": "weight_loss",
+    "fitnessStage": "less_than_1_month",
+    "medicalConditions": "None",
+    "gymId": "default",
+    "photos": [
+      {
+        "filename": "6dfdb4b3-db5d-4d16-8b09-5c9bf54d95b2_camera_photo_1756820161676.jpg",
+        "originalName": "camera_photo_1756820161676.jpg",
+        "mimetype": "image/jpeg",
+        "size": 81520,
+        "path": "/api/files/download/a5f7ed3e-9a3c-4ada-80b3-23c47569c787/6dfdb4b3-db5d-4d16-8b09-5c9bf54d95b2_camera_photo_1756820161676.jpg"
+      },
+      {
+        "filename": "4aaea4f0-24a8-4c38-a49a-4cf7a3cb4a10_camera_photo_1756820162219.jpg",
+        "originalName": "camera_photo_1756820162219.jpg",
+        "mimetype": "image/jpeg",
+        "size": 84653,
+        "path": "/api/files/download/a5f7ed3e-9a3c-4ada-80b3-23c47569c787/4aaea4f0-24a8-4c38-a49a-4cf7a3cb4a10_camera_photo_1756820162219.jpg"
+      },
+      {
+        "filename": "ce8b20d6-d8aa-4cd4-95af-f3ac72614016_camera_photo_1756820162751.jpg",
+        "originalName": "camera_photo_1756820162751.jpg",
+        "mimetype": "image/jpeg",
+        "size": 81602,
+        "path": "/api/files/download/a5f7ed3e-9a3c-4ada-80b3-23c47569c787/ce8b20d6-d8aa-4cd4-95af-f3ac72614016_camera_photo_1756820162751.jpg"
+      }
+    ],
+    "timestamp": "2025-09-02T14:00:25.606Z",
+    "status": "pending",
+    "queuedAt": "2025-09-02T14:00:25.633Z"
+  },
+  "processedBy": "KarmiQ Local Polling System",
+  "photoCount": 3
+}

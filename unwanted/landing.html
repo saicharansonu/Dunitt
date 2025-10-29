@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dunitt – Smart Gym Tracking</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0a0a0a;
+      color: #e0e0e0;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    
+    /* Header Section */
+    .header {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 40%, #0f0f0f 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 80%;
+      height: 200%;
+      background: radial-gradient(ellipse at center, rgba(106, 167, 0, 0.08) 0%, transparent 70%);
+      transform: rotate(-15deg);
+    }
+    
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      z-index: 2;
+      position: relative;
+    }
+    
+    .header-content {
+      max-width: 600px;
+    }
+    
+    .logo {
+      font-size: 4.2em;
+      color: #6aa700;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+      font-weight: 800;
+      text-shadow: 0 0 40px rgba(106, 167, 0, 0.3);
+      background: linear-gradient(135deg, #6aa700 0%, #8bc34a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .tagline {
+      font-size: 1.4em;
+      color: #b0b0b0;
+      margin-bottom: 32px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+    
+    .hero-description {
+      font-size: 1.1em;
+      color: #9a9a9a;
+      margin-bottom: 48px;
+      line-height: 1.7;
+    }
+    
+    .cta-primary {
+      display: inline-block;
+      padding: 16px 32px;
+      font-size: 1.1em;
+      color: #fff;
+      background: linear-gradient(135deg, #6aa700 0%, #7cb342 100%);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(106, 167, 0, 0.25);
+      margin-right: 20px;
+    }
+    
+    .cta-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(106, 167, 0, 0.35);
+    }
+    
+    .cta-secondary {
+      display: inline-block;
+      padding: 16px 32px;
+      font-size: 1.1em;
+      color: #6aa700;
+      background: transparent;
+      border: 2px solid #6aa700;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+    
+    .cta-secondary:hover {
+      background: rgba(106, 167, 0, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .header-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .tech-grid {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+    }
+    
+    .tech-card {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    
+    .tech-card:hover {
+      border-color: #6aa700;
+      box-shadow: 0 8px 32px rgba(106, 167, 0, 0.2);
+      transform: translateY(-4px);
+    }
+    
+    .card-icon {
+      font-size: 2em;
+      color: #6aa700;
+      margin-bottom: 8px;
+    }
+    
+    .card-title {
+      color: #fff;
+      font-size: 1.1em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .card-desc {
+      color: #aaa;
+      font-size: 0.9em;
+    }
+    
+    /* Services Section */
+    .services {
+      padding: 120px 40px;
+      background: linear-gradient(180deg, #0f0f0f 0%, #1a1a1a 100%);
+      position: relative;
+    }
+    
+    .services::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -10%;
+      width: 30%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(106, 167, 0, 0.03) 50%, transparent 100%);
+      transform: skew(-15deg);
+    }
+    
+    .services-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .section-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-bottom: 80px;
+    }
+    
+    .section-title {
+      font-size: 3.2em;
+      color: #fff;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+    
+    .section-subtitle {
+      color: #6aa700;
+      font-size: 1em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+    
+    .section-description {
+      font-size: 1.2em;
+      color: #b0b0b0;
+      line-height: 1.6;
+    }
+    
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 32px;
+    }
+    
+    .service-card {
+      background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 40px;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, #6aa700 0%, #8bc34a 100%);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    
+    .service-card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .service-card:hover {
+      border-color: #6aa700;
+      transform: translateY(-8px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+    }
+    
+    .service-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #6aa700 0%, #8bc34a 100%);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8em;
+      margin-bottom: 24px;
+    }
+    
+    .service-title {
+      font-size: 1.4em;
+      color: #fff;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    
+    .service-description {
+      color: #b0b0b0;
+      font-size: 1em;
+      line-height: 1.6;
+    }
+    
+    /* Benefits Section */
+    .benefits {
+      padding: 120px 40px;
+      background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+      position: relative;
+    }
+    
+    .benefits::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -10%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(-90deg, transparent 0%, rgba(106, 167, 0, 0.05) 50%, transparent 100%);
+      transform: skew(15deg);
+    }
+    
+    .benefits-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 100px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .benefits-header {
+      position: sticky;
+      top: 100px;
+    }
+    
+    .benefits-list {
+      display: grid;
+      gap: 24px;
+    }
+    
+    .benefit-item {
+      background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      transition: all 0.3s ease;
+    }
+    
+    .benefit-item:hover {
+      border-color: #6aa700;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    
+    .benefit-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(106, 167, 0, 0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6aa700;
+      font-size: 1.4em;
+      flex-shrink: 0;
+    }
+    
+    .benefit-content h3 {
+      color: #fff;
+      font-size: 1.2em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .benefit-content p {
+      color: #b0b0b0;
+      line-height: 1.6;
+    }
+    
+    .highlight {
+      color: #6aa700;
+      font-weight: 600;
+    }
+    
+    /* Contact Section */
+    .contact {
+      padding: 120px 40px;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+      position: relative;
+    }
+    
+    .contact::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60%;
+      height: 60%;
+      background: radial-gradient(circle, rgba(106, 167, 0, 0.05) 0%, transparent 70%);
+    }
+    
+    .contact-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .contact-content {
+      max-width: 800px;
+      margin: 0 auto;
+      margin-bottom: 60px;
+    }
+    
+    .contact-description {
+      font-size: 1.3em;
+      color: #b0b0b0;
+      margin-bottom: 48px;
+      line-height: 1.6;
+    }
+    
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 32px;
+      margin: 60px 0;
+    }
+    
+    .contact-card {
+      background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 40px;
+      transition: all 0.3s ease;
+    }
+    
+    .contact-card:hover {
+      border-color: #6aa700;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    .contact-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #6aa700 0%, #8bc34a 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 1.5em;
+    }
+    
+    .contact-label {
+      color: #6aa700;
+      font-size: 0.9em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    
+    .contact-text {
+      color: #fff;
+      font-size: 1.2em;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .contact-text:hover {
+      color: #6aa700;
+    }
+    
+    /* Footer */
+    .footer {
+      padding: 60px 40px;
+      background: #0a0a0a;
+      border-top: 1px solid #2a2a2a;
+    }
+    
+    .footer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .footer-logo {
+      font-size: 1.8em;
+      color: #6aa700;
+      font-weight: 700;
+    }
+    
+    .footer-text {
+      color: #666;
+      font-size: 0.9em;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .header-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 60px;
+      }
+      
+      .section-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      
+      .benefits-container {
+        grid-template-columns: 1fr;
+        gap: 60px;
+      }
+      
+      .benefits-header {
+        position: static;
+        text-align: center;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header,
+      .services,
+      .benefits,
+      .contact {
+        padding: 80px 20px;
+      }
+      
+      .logo {
+        font-size: 3em;
+      }
+      
+      .section-title {
+        font-size: 2.4em;
+      }
+      
+      .tech-grid {
+        display: none;
+      }
+      
+      .footer-container {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section -->
+  <header class="header">
+    <div class="header-container">
+      <div class="header-content">
+        <h1 class="logo">Dunitt</h1>
+        <p class="tagline">You Perform, We Remember</p>
+        <p class="hero-description">
+          Transform your gym into a Smart Gym with AI-powered workout tracking using existing CCTV cameras. No wearables, no manual logging - just pure focus on performance.
+        </p>
+        <div>
+          <a href="#contact" class="cta-primary">Get Started</a>
+          <a href="#services" class="cta-secondary">Learn More</a>
+        </div>
+      </div>
+      <div class="header-visual">
+        <div class="tech-grid">
+          <div class="tech-card card-1">
+            <div class="card-icon">🎯</div>
+            <div class="card-title">Rep Counter</div>
+            <div class="card-desc">Auto tracking</div>
+          </div>
+          <div class="tech-card card-2">
+            <div class="card-icon">📊</div>
+            <div class="card-title">Performance Analytics</div>
+            <div class="card-desc">Real-time insights</div>
+          </div>
+          <div class="tech-card card-3">
+            <div class="card-icon">📱</div>
+            <div class="card-title">Mobile App</div>
+            <div class="card-desc">Member portal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Services Section -->
+  <section class="services" id="services">
+    <div class="services-container">
+      <div class="section-header">
+        <div>
+          <div class="section-subtitle">Our Technology</div>
+          <h2 class="section-title">Smart Gym Solutions</h2>
+        </div>
+        <div>
+          <p class="section-description">
+            Leverage cutting-edge AI to transform your gym operations and member experience without any hardware investment.
+          </p>
+        </div>
+      </div>
+      
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">🤖</div>
+          <h3 class="service-title">AI Workout Tracking</h3>
+          <p class="service-description">
+            Advanced computer vision automatically counts reps, identifies exercises, and analyzes form using your existing CCTV infrastructure.
+          </p>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">📈</div>
+          <h3 class="service-title">Performance Analytics</h3>
+          <p class="service-description">
+            Comprehensive analytics dashboard providing detailed insights on member progress, peak hours, and equipment utilization.
+          </p>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">🏆</div>
+          <h3 class="service-title">Member Engagement</h3>
+          <p class="service-description">
+            Gamification features including leaderboards, achievement badges, and personalized challenges to boost member motivation.
+          </p>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">⚡</div>
+          <h3 class="service-title">Seamless Integration</h3>
+          <p class="service-description">
+            Easy deployment with your current gym management system and CCTV setup. No additional hardware or disruption required.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits Section -->
+  <section class="benefits">
+    <div class="benefits-container">
+      <div class="benefits-header">
+        <div class="section-subtitle">Why Choose Us</div>
+        <h2 class="section-title">Drive Growth & Retention</h2>
+        <p class="section-description">
+          Our proven technology helps gym owners increase member satisfaction, reduce churn, and boost revenue through enhanced digital experiences.
+        </p>
+      </div>
+      
+      <div class="benefits-list">
+        <div class="benefit-item">
+          <div class="benefit-icon">💪</div>
+          <div class="benefit-content">
+            <h3>Increase Member Motivation</h3>
+            <p>Gamified fitness tracking and <span class="highlight">real-time feedback</span> keep members engaged and coming back for more.</p>
+          </div>
+        </div>
+        
+        <div class="benefit-item">
+          <div class="benefit-icon">💰</div>
+          <div class="benefit-content">
+            <h3>Boost Revenue & Retention</h3>
+            <p>Reduce churn by up to <span class="highlight">40%</span> and increase membership renewals through enhanced member experience.</p>
+          </div>
+        </div>
+        
+        <div class="benefit-item">
+          <div class="benefit-icon">📊</div>
+          <div class="benefit-content">
+            <h3>Data-Driven Insights</h3>
+            <p>Make informed business decisions with <span class="highlight">comprehensive analytics</span> on member behavior and equipment usage.</p>
+          </div>
+        </div>
+        
+        <div class="benefit-item">
+          <div class="benefit-icon">🚀</div>
+          <div class="benefit-content">
+            <h3>Zero Hardware Investment</h3>
+            <p>Deploy our solution using your <span class="highlight">existing CCTV cameras</span> - no additional equipment needed.</p>
+          </div>
+        </div>
+        
+        <div class="benefit-item">
+          <div class="benefit-icon">⚡</div>
+          <div class="benefit-content">
+            <h3>Quick Implementation</h3>
+            <p>Get up and running in <span class="highlight">under 48 hours</span> with minimal disruption to your operations.</p>
+          </div>
+        </div>
+        
+        <div class="benefit-item">
+          <div class="benefit-icon">🎯</div>
+          <div class="benefit-content">
+            <h3>Hands-Free Experience</h3>
+            <p>Members focus purely on their workout - <span class="highlight">no wearables or apps required</span> during exercise.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact" id="contact">
+    <div class="contact-container">
+      <div class="contact-content">
+        <div class="section-subtitle">Get Started Today</div>
+        <h2 class="section-title">Ready to Transform Your Gym?</h2>
+        <p class="contact-description">
+          Join the smart gym revolution and see immediate results in member engagement and retention. Let's discuss how Dunitt can transform your business.
+        </p>
+      </div>
+      
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-icon">📞</div>
+          <div class="contact-label">Call Us</div>
+          <a href="tel:6281270645" class="contact-text">628-127-0645</a>
+        </div>
+        
+        <div class="contact-card">
+          <div class="contact-icon">✉️</div>
+          <div class="contact-label">Email Us</div>
+          <a href="mailto:contact@dunitt.com" class="contact-text">contact@dunitt.com</a>
+        </div>
+      </div>
+      
+      <div style="margin-top: 48px;">
+        <a href="tel:6281270645" class="cta-primary" style="margin-right: 20px;">Schedule Demo</a>
+        <a href="mailto:contact@dunitt.com" class="cta-secondary">Send Email</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">Dunitt</div>
+      <div class="footer-text">© 2025 Dunitt. All rights reserved.</div>
+    </div>
+  </footer>
+</body>
+</html>
