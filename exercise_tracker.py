@@ -3,8 +3,7 @@ Enhanced Exercise tracking and metrics management with leg and pushup support
 """
 from collections import defaultdict
 from pose_counter import CCTVStepCounter
-from arm_counter import CCTVArmExerciseTracker
-from leg_pushup_counter import EnhancedLegPushupTracker
+from dual_model_classifier import DualModelExerciseClassifierManager
 from config import Config
 
 class EnhancedExerciseTracker:
