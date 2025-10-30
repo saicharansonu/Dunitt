@@ -14,7 +14,7 @@ from model_manager import ModelManager
 # -----------------------
 # Configuration
 # -----------------------
-CONF_THRESH = 0.2  # Same as training
+CONF_THRESH = 0.5  # Same as training
 MODEL_PATH = "exercise_classifier_final2.keras"
 LABEL_ENCODER_PATH = "label_encoder2.pkl"
 
@@ -345,15 +345,18 @@ def run_live_inference(camera_id=0, show_skeleton=True, smooth_predictions=True)
 # -----------------------
 if __name__ == "__main__":
     # For webcam
-    run_live_inference(
-        camera_id=0,
-        show_skeleton=True,
-        smooth_predictions=True
-    )
-    
-    # For RTSP/CCTV (uncomment to use)
     # run_live_inference(
-    #     camera_id="rtsp://username:password@ip:port/stream",
+    #     camera_id=0,
     #     show_skeleton=True,
     #     smooth_predictions=True
     # )
+    username = "Saicharan12"
+    password = "Saicharan%40123"
+    ip = "192.168.0.131"
+    rtsp_url = f"rtsp://{username}:{password}@{ip}:554/stream2"
+    # For RTSP/CCTV (uncomment to use)
+    run_live_inference(
+        camera_id=rtsp_url,
+        show_skeleton=True,
+        smooth_predictions=True
+    )

@@ -77,6 +77,7 @@ STANCE_EXERCISES = {
     'lat': ['lat pulldown', 'rowing',],
     'latpulldown': ['lat pulldown', 'rowing', 'facepulls'],
 }
+
 MAX_EXERCISE_TIME = 120  # 2 minutes
 MAX_EXERCISE_FRAMES = MAX_EXERCISE_TIME * FPS_TARGET  
 
@@ -715,7 +716,7 @@ class DualModelExerciseClassifier:
 
         # Calculate hybrid confidence
         self._calculate_hybrid_confidence(stance_exercise, lstm_exercise, lstm_buffer_fill)
-
+        print(f'stance: {stance_exercise} ({self.stance_confidence:.2%}), LSTM: {lstm_exercise} ({self.lstm_confidence:.2%}), Hybrid: {self.hybrid_confidence:.2%}')
         cooldown_remaining = max(0, self.cooldown_frames - self.frames_without_rep)
 
         # ===== IMPROVED STATE MACHINE =====
@@ -970,9 +971,11 @@ class DualModelExerciseClassifier:
         self.movement_detector.reset()
         self.stance_smoother.reset()
         self.lstm_validator.reset()
+
 # =============================================================================
 # PREDICTION SMOOTHER
 # =============================================================================
+
 class PredictionSmoother:
     """Smooth predictions over time using moving average"""
     
@@ -1051,10 +1054,10 @@ def get_keypoints_from_frame(frame, model_manager):
 # =============================================================================
 # VISUALIZATION
 # =============================================================================
-def draw_dual_model_results(frame, result, fps=0, video_info=None):
+def draw_dual_model_results(frame, result, fps=0, video_info=None, recording=False):
     """Draw comprehensive stats for dual-model classifier"""
     h, w = frame.shape[:2]
-    
+
     state_colors = {
         ExerciseState.IDLE: (128, 128, 128),
         ExerciseState.DETECTING: (0, 255, 255),
@@ -1062,8 +1065,16 @@ def draw_dual_model_results(frame, result, fps=0, video_info=None):
         ExerciseState.LOCKED: (0, 255, 0),
         ExerciseState.COOLDOWN: (255, 165, 0)
     }
-    
+
     color = state_colors.get(result['state'], (255, 255, 255))
+
+    # Recording indicator
+    if recording:
+        import time as time_mod
+        if int(time_mod.time() * 2) % 2 == 0:  # Blink every 0.5 seconds
+            cv2.circle(frame, (w - 30, 30), 8, (0, 0, 255), -1)
+            cv2.putText(frame, "REC", (w - 75, 35),
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
     
     # Main info box
     cv2.rectangle(frame, (10, 10), (w-10, 280), (0, 0, 0), -1)
@@ -1180,15 +1191,17 @@ def draw_keypoints(frame, keypoints, conf_thresh=0.5):
 # =============================================================================
 # MAIN INFERENCE LOOP
 # =============================================================================
-def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True, loop_video=True):
+def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True, loop_video=True, save_video=True, output_path="output_exercise.mp4"):
     """
     Main inference loop with dual-model classification at 3fps
-    
+
     Args:
         source: "rtsp", "webcam", or "video"
         video_path: Path to video file (if source="video")
         show_skeleton: Show skeleton overlay
         loop_video: Loop video when it ends (only for video source)
+        save_video: Whether to save the output video
+        output_path: Path to save the output video
     """
     
     print("\n" + "="*60)
@@ -1211,7 +1224,8 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
     # Initialize video source
     stream = None
     cap = None
-    
+    video_writer = None
+
     if source == "rtsp":
         # RTSP Configuration
         username = "Saicharan12"
@@ -1265,6 +1279,8 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
         print(f"File: {video_path}")
     print(f"\nProcessing: {FPS_TARGET}fps (every {FRAME_SKIP_INTERVAL}th frame)")
     print(f"Cooldown: {COOLDOWN_FRAMES} frames = {COOLDOWN_FRAMES/FPS_TARGET:.1f}s")
+    if save_video:
+        print(f"\n📹 Recording: {output_path}")
     print("\nWorkflow:")
     print("1. Stance detector locks exercise")
     print("2. LSTM validates pattern")
@@ -1303,9 +1319,12 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
     max_frame_skip = 5
     current_frame = 0
     paused = False
-    
+
     # Frame processing counter (for 3fps processing)
     frame_process_counter = 0
+
+    # Flag to indicate if video writer has been initialized
+    video_writer_initialized = False
 
     cv2.namedWindow("Dual-Model Exercise Classifier", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("Dual-Model Exercise Classifier", 800, 600)
@@ -1360,7 +1379,15 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
                 continue
             
             frame_skip_count = 0
-            
+
+            # Initialize video writer on first valid frame
+            if save_video and not video_writer_initialized and frame is not None:
+                frame_height, frame_width = frame.shape[:2]
+                fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+                video_writer = cv2.VideoWriter(output_path, fourcc, FPS_TARGET, (frame_width, frame_height))
+                video_writer_initialized = True
+                print(f"[VIDEO WRITER] Initialized: {output_path} ({frame_width}x{frame_height} @ {FPS_TARGET}fps)")
+
             # Frame skipping for 3fps processing (process every 10th frame)
             frame_process_counter += 1
             if frame_process_counter % FRAME_SKIP_INTERVAL != 0:
@@ -1374,15 +1401,15 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
                     frame_process_counter = 0
                     print("[INFO] Classifier reset")
                 continue
-            
+
             # Process frame (only every 10th frame) (classifier handles frame skipping internally)
             keypoints = get_keypoints_from_frame(frame, model_manager)
             result = classifier.update(keypoints, frame)
-            
+
             # Draw visualizations
             if show_skeleton and keypoints is not None:
                 frame = draw_keypoints(frame, keypoints, CONF_THRESH)
-            
+
             # Prepare video info if video source
             video_info = None
             if source == "video":
@@ -1390,8 +1417,12 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
                     'current_frame': current_frame,
                     'total_frames': total_frames
                 }
-            
-            frame = draw_dual_model_results(frame, result, fps_display, video_info)
+
+            frame = draw_dual_model_results(frame, result, fps_display, video_info, recording=save_video)
+
+            # Write frame to output video
+            if save_video and video_writer is not None:
+                video_writer.write(frame)
             
             # Calculate FPS
             fps_counter += 1
@@ -1420,7 +1451,10 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
                 print(f"  Processing: {FPS_TARGET}fps (every {FRAME_SKIP_INTERVAL}th frame)")
                 print(f"  Frames processed: {frame_process_counter // FRAME_SKIP_INTERVAL}")
                 print(f"  Cooldown: {COOLDOWN_FRAMES} frames = {COOLDOWN_FRAMES/FPS_TARGET:.1f}s")
-                
+                print(f"  Recording: {'ON' if save_video else 'OFF'}")
+                if save_video:
+                    print(f"  Output file: {output_path}")
+
                 if source == "rtsp":
                     stats = stream.get_stats()
                     print(f"  Stream frames: {stats['frames']}")
@@ -1431,7 +1465,7 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
                     print(f"  Current frame: {current_frame} / {total_frames}")
                     print(f"  Progress: {current_frame/total_frames:.1%}")
                     print(f"  Loop mode: {'ON' if loop_video else 'OFF'}")
-                
+
                 print(f"  Display FPS: {fps_display:.1f}")
                 print(f"  Current state: {result['state'].value}")
                 print(f"  Pattern validated: {result['pattern_validated']}")
@@ -1445,13 +1479,16 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
     
     except KeyboardInterrupt:
         print("\n[INFO] Interrupted by user")
-    
+
     finally:
         # Cleanup
         if stream:
             stream.stop()
         if cap:
             cap.release()
+        if video_writer is not None:
+            video_writer.release()
+            print(f"[VIDEO WRITER] Saved to: {output_path}")
         cv2.destroyAllWindows()
         print("[INFO] Cleanup complete")
 
@@ -1461,17 +1498,36 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
 if __name__ == "__main__":
     # ========== CONFIGURATION ==========
     # Choose your video source:
-    
-    # Option 1: RTSP Stream (IP Camera)
-    run_dual_model_inference(source="rtsp", show_skeleton=True)
-    
-    # Option 2: Video File
+
+    # Option 1: RTSP Stream (IP Camera) - Save video
+    run_dual_model_inference(
+        source="rtsp",
+        show_skeleton=True,
+        save_video=True,
+        output_path="output_rtsp.mp4"
+    )
+
+    # Option 2: Video File - Save video
     # run_dual_model_inference(
-    #     source="video", 
+    #     source="video",
     #     video_path=r"D:\GYM 2 data\sets.mov",
     #     show_skeleton=True,
-    #     loop_video=True
+    #     loop_video=True,
+    #     save_video=True,
+    #     output_path="output_processed.mp4"
     # )
-    
-    # Option 3: Webcam
-    #run_dual_model_inference(source="webcam", show_skeleton=True)
+
+    # Option 3: Webcam - Save video
+    # run_dual_model_inference(
+    #     source="webcam",
+    #     show_skeleton=True,
+    #     save_video=True,
+    #     output_path="output_webcam.mp4"
+    # )
+
+    # Option 4: Disable video saving
+    # run_dual_model_inference(
+    #     source="rtsp",
+    #     show_skeleton=True,
+    #     save_video=False
+    # )
