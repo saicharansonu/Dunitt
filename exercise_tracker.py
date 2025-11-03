@@ -320,8 +320,6 @@ class EnhancedExerciseTracker:
         # Leg/pushup summary (keep as-is)
         self.print_leg_pushup_summary()
         
-
-
     def get_exercise_sets(self):
         """Get all exercise sets"""
         return self.exercise_sets

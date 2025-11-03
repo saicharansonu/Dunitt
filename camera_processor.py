@@ -111,7 +111,7 @@ class EnhancedCameraProcessor:
             }
             
             message_json = json.dumps(message, cls=NumpyEncoder)
-            self.redis_client.publish('tracking:results', message_json)
+            self.redis_client.lpush('tracking:results', message_json)
             self.publish_count += 1
             
         except Exception as e:
@@ -209,12 +209,27 @@ class EnhancedCameraProcessor:
                     # Pose estimation (per camera - can't batch)
                     if person_results:
                         pose_start = time.time()
-                        pose_results = inference_topdown(
-                            self.model_manager.get_pose_model(),
-                            frame,
-                            person_results,
-                            bbox_format='xywh'
-                        )
+                        # pose_results = inference_topdown(
+                        #     self.model_manager.get_pose_model(),
+                        #     frame,
+                        #     person_results,
+                        #     bbox_format='xywh'
+                        # )
+                        pose_model = self.model_manager.get_pose_model()
+                        if self.model_manager.is_using_onnx('pose'):
+                            # Convert xywh to xyxy for ONNX
+                            bboxes_xyxy = []
+                            for bbox in person_results:
+                                x, y, w, h = bbox
+                                bboxes_xyxy.append([x, y, x+w, y+h])
+                            pose_results = pose_model(frame, bboxes_xyxy)
+                        else:
+                            pose_results = inference_topdown(
+                                pose_model,
+                                frame,
+                                person_results,
+                                bbox_format='xywh'
+                            )
                         pose_total += time.time() - pose_start
                         
                         # Collect tracking data for Redis
@@ -232,27 +247,39 @@ class EnhancedCameraProcessor:
                                 continue
                             unique_person_keys.add(person_key)
                             
-                            if len(pose.pred_instances.keypoints) > 0:
-                                keypoints = pose.pred_instances.keypoints[0]
+                            # if len(pose.pred_instances.keypoints) > 0:
+                            #     keypoints = pose.pred_instances.keypoints[0]
+                            #     bbox = person_results[i]
+                            if isinstance(pose, dict):
+                                # ONNX format
+                                keypoints = pose['keypoints']
                                 bbox = person_results[i]
-                                
-                                # Get display name
-                                if hasattr(self.face_recognition_manager, 'get_display_name'):
-                                    display_name = self.face_recognition_manager.get_display_name(global_id)
-                                elif hasattr(self.reid_tracker, 'get_display_name'):
-                                    display_name = self.reid_tracker.get_display_name(global_id)
+                                print(f"[DEBUG-STANCE] ONNX keypoints shape from dict: {keypoints.shape}")  # ADD T
+                            else:
+                                # PyTorch format
+                                if len(pose.pred_instances.keypoints) > 0:
+                                    keypoints = pose.pred_instances.keypoints[0]
+                                    bbox = person_results[i]
                                 else:
-                                    display_name = f"ID_{global_id}"
+                                    continue
                                 
-                                self.draw_minimal_info(processed_frame, bbox, display_name)
-                                
-                                track_data = {
-                                    'global_id': int(global_id),
-                                    'bbox': [int(bbox[0]), int(bbox[1]), int(bbox[2]), int(bbox[3])],
-                                    'keypoints': keypoints.tolist(),
-                                    'confidence': float(detections['scores'][i]) if i < len(detections['scores']) else 1.0
-                                }
-                                tracking_data.append(track_data)
+                            # Get display name
+                            if hasattr(self.face_recognition_manager, 'get_display_name'):
+                                display_name = self.face_recognition_manager.get_display_name(global_id)
+                            elif hasattr(self.reid_tracker, 'get_display_name'):
+                                display_name = self.reid_tracker.get_display_name(global_id)
+                            else:
+                                display_name = f"ID_{global_id}"
+                            
+                            self.draw_minimal_info(processed_frame, bbox, display_name)
+                            
+                            track_data = {
+                                'global_id': int(global_id),
+                                'bbox': [int(bbox[0]), int(bbox[1]), int(bbox[2]), int(bbox[3])],
+                                'keypoints': keypoints.tolist(),
+                                'confidence': float(detections['scores'][i]) if i < len(detections['scores']) else 1.0
+                            }
+                            tracking_data.append(track_data)
                         
                         # Publish to Redis
                         if tracking_data:
@@ -303,7 +330,12 @@ class EnhancedCameraProcessor:
         
         # Process each frame (MMDetection batch API varies by version)
         for frame in frames:
-            result = inference_detector(self.model_manager.get_detection_model(), frame)
+            # result = inference_detector(self.model_manager.get_detection_model(), frame)
+            det_model = self.model_manager.get_detection_model()
+            if self.model_manager.is_using_onnx('det'):
+                result = det_model(frame)
+            else:
+                result = inference_detector(det_model, frame)
             pred = result.pred_instances
             bboxes_all = pred.bboxes.cpu().numpy()
             scores = pred.scores.cpu().numpy()
@@ -331,7 +363,12 @@ class EnhancedCameraProcessor:
         # Detection phase
         init_default_scope('mmdet')
         det_start = time.time()
-        result = inference_detector(self.model_manager.get_detection_model(), frame)
+        #result = inference_detector(self.model_manager.get_detection_model(), frame)
+        det_model = self.model_manager.get_detection_model()
+        if self.model_manager.is_using_onnx('det'):
+            result = det_model(frame)
+        else:
+            result = inference_detector(det_model, frame)
         pred = result.pred_instances
         bboxes_all = pred.bboxes.cpu().numpy()
         scores = pred.scores.cpu().numpy()
@@ -385,12 +422,27 @@ class EnhancedCameraProcessor:
                 if person_results:
                     # Run pose estimation
                     #pose_start = time.time()
-                    pose_results = inference_topdown(
-                        self.model_manager.get_pose_model(), 
-                        frame, 
-                        person_results, 
-                        bbox_format='xywh'
-                    )
+                    # pose_results = inference_topdown(
+                    #     self.model_manager.get_pose_model(), 
+                    #     frame, 
+                    #     person_results, 
+                    #     bbox_format='xywh'
+                    # )
+                    pose_model = self.model_manager.get_pose_model()
+                    if self.model_manager.is_using_onnx('pose'):
+                        # Convert xywh to xyxy for ONNX
+                        bboxes_xyxy = []
+                        for bbox in person_results:
+                            x, y, w, h = bbox
+                            bboxes_xyxy.append([x, y, x+w, y+h])
+                        pose_results = pose_model(frame, bboxes_xyxy)
+                    else:
+                        pose_results = inference_topdown(
+                            pose_model, 
+                            frame, 
+                            person_results, 
+                            bbox_format='xywh'
+                        )
 
                     # if self.perf_monitor:
                     #     self.perf_monitor.record_component('pose_estimation', time.time() - pose_start)
@@ -408,9 +460,21 @@ class EnhancedCameraProcessor:
                             continue
                         unique_person_keys.add(person_key)
 
-                        if len(pose.pred_instances.keypoints) > 0:
-                            keypoints = pose.pred_instances.keypoints[0]
+                        # if len(pose.pred_instances.keypoints) > 0:
+                        #     keypoints = pose.pred_instances.keypoints[0]
+                        #     bbox = person_results[i]
+                        # Handle both ONNX dict and PyTorch object formats
+                        if isinstance(pose, dict):
+                            # ONNX format
+                            keypoints = pose['keypoints']
                             bbox = person_results[i]
+                        else:
+                            # PyTorch format
+                            if len(pose.pred_instances.keypoints) > 0:
+                                keypoints = pose.pred_instances.keypoints[0]
+                                bbox = person_results[i]
+                            else:
+                                continue
                             
                             # Get display name for visualization
                             if hasattr(self.face_recognition_manager, 'get_display_name'):

@@ -26,7 +26,8 @@ class Config:
     POSE_CONFIG = r"C:\Users\Saicharan\KARMIQ\Pose estimation\deep_person_reid\project13\mmpose-main\configs\body_2d_keypoint\rtmpose\coco\rtmpose-t_8xb256-420e_aic-coco-256x192.py"
     POSE_CHECKPOINT = r"C:\Users\Saicharan\KARMIQ\Pose estimation\deep_person_reid\project13\New folder\rtmpose-tiny_simcc-coco_pt-aic-coco_420e-256x192-e613ba3f_20230127.pth"
     #REID_MODEL_PATH = r"C:\Users\Saicharan\KARMIQ\Pose estimation\deep_person_reid\log\osnet_ain_x1_0_gym\model\model.pth.tar-45"
-    REID_MODEL_PATH = r"F:\log\osnet_bin_x1_0_cctv_optimized\model\model.pth.tar-20"
+    REID_MODEL_PATH = r"C:\Users\Saicharan\KARMIQ\Pose estimation\deep_person_reid\live version working\log\osnet_ibn_x1_0_custom\model\model.pth.tar-80"
+
     # ====== DEVICE ======
     DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
     
@@ -42,19 +43,19 @@ class Config:
         # "cam4":r"D:\GYM 2 data\sets.mov",
         # "cam5":r"D:\GYM 2 data\sets.mov",
         # "cam6":r"D:\GYM 2 data\sets.mov",
-        # "cam7":r"D:\GYM 2 data\sets.mov",
+        "cam9":r"D:\GYM 2 data\sets.mov",
         # "cam8":r"D:\GYM 2 data\sets.mov",
-        #"cam0":r"D:\GYM 2 data\sets.mov",
-        "cam8": r"rtsp://Saicharan12:Saicharan%40123@192.168.0.131:554/stream2",
-        "cam0": r"rtsp://Saicharan12:Saicharan%40123@192.168.0.131:554/stream2",
+        # "cam0":r"D:\GYM 2 data\sets.mov",
+        # "cam8": r"rtsp://Saicharan12:Saicharan%40123@192.168.0.131:554/stream2",
+        # "cam0": r"rtsp://Saicharan12:Saicharan%40123@192.168.0.131:554/stream2",
         #"cam8": r"D:\GYM 1 data\cam22.mp4",
-        "cam7": r"D:\GYM 1 data\cam5.mp4",
-        "cam6": r"D:\GYM 2 data\cam5.mp4",
-        "cam5": r"D:\GYM 2 data\cam4.mp4",
-        "cam4": r"D:\GYM 2 data\cam2.mp4",
-        "cam2": r"D:\GYM 2 data\entry.mp4",
-        "cam3": r"D:\GYM 2 data\cam1.mp4",
-        "cam1":r"D:\GYM 2 data\WhatsApp Video 2025-05-10 at 12.51.32_8d9c9976.mp4",
+        # "cam7": r"D:\GYM 1 data\cam5.mp4",
+        # "cam6": r"D:\GYM 2 data\cam5.mp4",
+        # "cam5": r"D:\GYM 2 data\cam4.mp4",
+        # "cam4": r"D:\GYM 2 data\cam2.mp4",
+        # "cam2": r"D:\GYM 2 data\entry.mp4",
+        # "cam3": r"D:\GYM 2 data\cam1.mp4",
+        # "cam1":r"D:\GYM 2 data\WhatsApp Video 2025-05-10 at 12.51.32_8d9c9976.mp4",
         # "cam1": r'rtsp://Saicharan12:Saicharan%40123@192.168.0.131:554/stream1',  # Local webcam for testing
         # "cam8": r"rtsp://sai:Saicharan12@192.168.0.144:554/cam/realmonitor?channel=4&subtype=1"
     }
@@ -91,12 +92,13 @@ class Config:
         'rowing'
     ]
 
+
     # Enable/disable ML classification
     USE_ML_ARM_TRACKING = True             # Set to True to use ML, False for rule-based
 
     # ====== PROCESSING CONSTANTS ======
     MAX_GALLERY_EMB_PER_CAMERA = 20
-    REID_SIM_THRESHOLD = 0.85
+    REID_SIM_THRESHOLD = 0.9
     CONFIDENCE_THRESHOLD = 0.5
     TARGET_FPS = 3
     OUTPUT_FPS = 15

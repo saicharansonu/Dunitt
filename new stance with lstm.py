@@ -55,7 +55,7 @@ LSTM_ENCODER_PATH = "lstm/label_encoder_reps.pkl"
 SEQUENCE_LENGTH = 4  # Frames for LSTM
 FEATURES_PER_FRAME = 51  # 17 keypoints * 3
 
-# Processing FPS (production system runs at 3fps)
+# Processing FPS (production system runs at 3fps)reno
 FPS_TARGET = 3
 FPS_SOURCE = 24  
 FRAME_SKIP_INTERVAL = FPS_SOURCE // FPS_TARGET  
@@ -1693,6 +1693,7 @@ def run_dual_model_inference(source="rtsp", video_path=None, show_skeleton=True,
 # =============================================================================
 # ENTRY POINT
 # =============================================================================
+
 
 if __name__ == "__main__":
     # ========== CONFIGURATION ==========

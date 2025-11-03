@@ -2018,10 +2018,10 @@ class MultiCameraExerciseTrackerWithMetrics:
         if self.database_manager:
             time.sleep(5)
             step_metrics = self.exercise_tracker.get_step_metrics()
-            arm_metrics = self.exercise_tracker.get_arm_metrics()
+            #arm_metrics = self.exercise_tracker.get_arm_metrics()
             all_global_ids = set()
-            all_global_ids.update(step_metrics.keys())
-            all_global_ids.update(arm_metrics.keys())
+            #all_global_ids.update(step_metrics.keys())
+            #all_global_ids.update(arm_metrics.keys())
             
             if all_global_ids:
                 session_id = self.database_manager.start_session(list(all_global_ids))
